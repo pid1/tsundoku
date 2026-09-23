@@ -12,6 +12,8 @@ function row(document: string, updated_at: number): ProgressRow {
     device_id: "kobo-1",
     metadata: null,
     updated_at,
+    identifiers: null,
+    identifiers_for: null,
   };
 }
 
