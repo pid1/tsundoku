@@ -1,0 +1,240 @@
+{
+  "schema": "cygnus-project/1",
+  "project": {
+    "slug": "tsundoku",
+    "name": "tsundoku",
+    "owner": "pid1",
+    "kind": "Self-hosted web app",
+    "tagline": "A home for the ebooks you keep meaning to read",
+    "free": true,
+    "intro": "Upload your ebooks once and read them anywhere. tsundoku serves your library to e-readers, keeps your place in step with KOReader, and opens the same book in your browser at the same paragraph. It runs on Cloudflare's free tier.",
+    "status": "stable",
+    "repo_url": "https://github.com/pid1/tsundoku",
+    "license": "Open source, BSD 3-Clause",
+    "license_url": "https://opensource.org/license/bsd-3-clause",
+    "cost": "Nothing for a household library. Roughly 2,000 to 5,000 EPUBs fit in Cloudflare's free tier.",
+    "requirements": [
+      "A Cloudflare account, on the free plan",
+      "Node 26 with npm 11.10 or later, for setup",
+      "A domain is recommended, since some e-readers dislike workers.dev addresses"
+    ]
+  },
+  "updated": "2026-12-07",
+  "facts": [
+    {
+      "icon": "scale",
+      "text": "Open source"
+    },
+    {
+      "icon": "cloud",
+      "text": "Fits a free tier"
+    },
+    {
+      "icon": "users",
+      "text": "For a household"
+    }
+  ],
+  "sections": [
+    {
+      "id": "library",
+      "title": "Your library"
+    },
+    {
+      "id": "reading",
+      "title": "Reading"
+    },
+    {
+      "id": "private",
+      "title": "Yours alone"
+    }
+  ],
+  "features": [
+    {
+      "id": "sync",
+      "title": "Every device knows your place",
+      "line": "KOReader saves your position as you read, using its own sync protocol. Open the book on your phone and you're at the same paragraph.",
+      "icon": "refresh-cw",
+      "section": "reading",
+      "size": "headline",
+      "status": "shipped",
+      "exhibit": "sync"
+    },
+    {
+      "id": "reader",
+      "title": "Read in the browser",
+      "line": "EPUB, CBZ, MOBI, AZW3 and FB2 open in any browser, with your choice of type, spacing, margins and columns.",
+      "icon": "book-open",
+      "section": "reading",
+      "size": "headline",
+      "status": "shipped",
+      "exhibit": "reader"
+    },
+    {
+      "id": "library",
+      "title": "Drop in a book, get a shelf",
+      "line": "Drag a file in and tsundoku reads the title, authors and cover out of it. Search, sort and page through the lot.",
+      "icon": "library",
+      "section": "library",
+      "size": "headline",
+      "status": "shipped",
+      "exhibit": "library"
+    },
+    {
+      "id": "opds",
+      "title": "Works with your e-reader",
+      "line": "Serves an OPDS 2.0 catalog to KOReader, CrossPoint, Thorium and other readers that speak it.",
+      "icon": "rss",
+      "section": "library",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "resume",
+      "title": "Pick up in one tap",
+      "line": "The home page resumes the last book on this device and lists what you're reading on the others.",
+      "icon": "play",
+      "section": "reading",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "themes",
+      "title": "Type you can read",
+      "line": "Set books in the publisher's fonts or Atkinson Hyperlegible Next, with light or dark per device.",
+      "icon": "type",
+      "section": "reading",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "accounts",
+      "title": "An account for each reader",
+      "line": "Places are kept per person. An administrator makes the accounts, and nobody can sign themselves up.",
+      "icon": "users",
+      "section": "private",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "safe",
+      "title": "Books can't run code",
+      "line": "Scripts inside a book never run, so a file from anywhere can't act as you.",
+      "icon": "shield-check",
+      "section": "private",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "free-tier",
+      "title": "Free to run",
+      "line": "One Worker, one storage bucket and one database, with the free-tier math written down.",
+      "icon": "piggy-bank",
+      "section": "private",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "compare",
+      "title": "See where devices disagree",
+      "line": "Administrators can see every device's position in every book, and which are out of step.",
+      "icon": "git-compare",
+      "section": "library",
+      "size": "detail",
+      "status": "shipped"
+    },
+    {
+      "id": "no-overwrite",
+      "title": "Opening never loses your place",
+      "line": "Only turning a page saves a new position.",
+      "icon": "bookmark",
+      "section": "reading",
+      "size": "detail",
+      "status": "shipped"
+    },
+    {
+      "id": "agent",
+      "title": "An agent can set it up",
+      "line": "Paste the prompt in the README into a coding agent to deploy it for you.",
+      "icon": "bot",
+      "section": "private",
+      "size": "detail",
+      "status": "shipped"
+    }
+  ],
+  "exhibits": {
+    "library": {
+      "type": "image",
+      "src": "assets/library.jpg",
+      "alt": "The tsundoku library: a grid of public domain book covers with search and sorting",
+      "caption": "A demo library of public domain books.",
+      "source": "Screenshot in the repo, demo data"
+    },
+    "sync": {
+      "type": "image",
+      "src": "assets/sync.jpg",
+      "alt": "The reading sync page, showing how far each device has read in two books",
+      "source": "Screenshot in the repo, demo data"
+    },
+    "reader": {
+      "type": "image",
+      "src": "assets/reader.jpg",
+      "alt": "Pride and Prejudice open in the browser in two columns",
+      "source": "Screenshot in the repo, demo data"
+    }
+  },
+  "steps": [
+    {
+      "title": "Upload",
+      "line": "Drag a book onto the page. The title, authors and cover come from the file."
+    },
+    {
+      "title": "Find it on your e-reader",
+      "line": "It's in the catalog, ready to download."
+    },
+    {
+      "title": "Read",
+      "line": "KOReader saves your place as you go."
+    },
+    {
+      "title": "Carry on anywhere",
+      "line": "Open it in a browser at the same paragraph."
+    }
+  ],
+  "install": {
+    "heading": "Set it up",
+    "intro": "The setup script creates everything on Cloudflare and is safe to run again.",
+    "button": "Set it up",
+    "nav": "Set up",
+    "commands": [
+      {
+        "label": "Deploy to Cloudflare",
+        "code": "git clone https://github.com/pid1/tsundoku && cd tsundoku\nnpm install\nnpx wrangler login\n./scripts/setup.sh\nnpm run deploy"
+      },
+      {
+        "label": "In KOReader",
+        "code": "Catalog    https://YOUR-DOMAIN/opds/2.0\nSync       https://YOUR-DOMAIN"
+      }
+    ],
+    "after": "Save the admin password the script prints: it's shown once.",
+    "docs_url": "https://github.com/pid1/tsundoku#install",
+    "docs_label": "Setup guide"
+  },
+  "limits": [
+    {
+      "title": "OPDS 2.0 only",
+      "line": "Readers that only speak the older OPDS 1.2 can't browse the catalog."
+    },
+    {
+      "title": "Household size",
+      "line": "It's built for a family's books. A very large library outgrows the free tier."
+    },
+    {
+      "title": "No conversion and no DRM",
+      "line": "Files are stored and served as you uploaded them."
+    }
+  ],
+  "assets": {
+    "mark": "assets/mark.svg",
+    "hero": "assets/hero.svg"
+  }
+}
