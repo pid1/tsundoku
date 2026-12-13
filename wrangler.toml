@@ -65,3 +65,9 @@ ALLOW_KOSYNC_REGISTER = "0"
 [[routes]]
 pattern = "tsundoku.pid1.space"
 custom_domain = true
+
+# The app's own address. "/" on tsundoku.pid1.space is the project's landing page, served by a route of
+# pid1/pid1.github.io in front of this Worker; every other path there still comes here.
+[[routes]]
+pattern = "tsundoku-app.pid1.space"
+custom_domain = true
