@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sweepOrphanCovers } from "../../src/index.js";
+import { isHousekeepingRun, sweepOrphanCovers } from "../../src/index.js";
 import type { Env } from "../../src/types.js";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -101,5 +101,12 @@ describe("sweepOrphanCovers", () => {
     const { env, deleted } = makeEnv([], []);
     expect(await sweepOrphanCovers(env)).toBe(0);
     expect(deleted).toEqual([]);
+  });
+});
+
+describe("isHousekeepingRun", () => {
+  it("picks exactly one of a day's ten-minute runs", () => {
+    const runs = Array.from({ length: 144 }, (_, n) => Date.UTC(2026, 0, 1, 0, n * 10));
+    expect(runs.filter(isHousekeepingRun).map((t) => new Date(t).toISOString())).toEqual(["2026-01-01T04:10:00.000Z"]);
   });
 });

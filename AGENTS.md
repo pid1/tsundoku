@@ -17,7 +17,7 @@ The README is tsundoku's homepage and its documentation. The repository's GitHub
 - vitest.config.ts sets its own `compatibilityDate` for the tests. Keep it equal to `compatibility_date` in wrangler.toml.
 - `npx wrangler deploy --dry-run --outdir <dir>` bundles the Worker without uploading anything. Use it to check the build.
 
-- Run the feed check locally with `curl 'http://127.0.0.1:8787/cdn-cgi/handler/scheduled?cron=*/10+*+*+*+*'`. The cron string is also in src/index.ts (`FEED_CRON`) and wrangler.toml; keep the two equal.
+- Run the feed check locally with `curl 'http://127.0.0.1:8787/cdn-cgi/handler/scheduled?cron=*/10+*+*+*+*'`. The 04:10 UTC run does housekeeping instead. Keep to one cron trigger: the Workers free plan allows five per account, and a deploy that goes over publishes the code but fails to add the schedule.
 - public/article-html.js is the only thing between a feed's HTML and the page. Never insert feed content any other way (no `innerHTML`), and never return it outside JSON. It needs a DOM, which the workerd tests don't have, so check a change to it in a browser with a hostile article.
 
 ### Toolchain

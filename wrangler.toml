@@ -49,10 +49,12 @@ database_name = "tsundoku"
 # Filled in by `wrangler d1 create tsundoku`, or by scripts/setup.sh.
 database_id = "01000d35-b836-474b-a415-ec0e79a4a44c"
 
-# Nightly housekeeping: abort stale multipart uploads, sweep orphans, log usage.
-# Every ten minutes: check the few feeds that are due (FEED_CRON in src/index.ts).
+# Every ten minutes: check the few feeds that are due. The 04:10 UTC run does the
+# nightly housekeeping instead (src/index.ts). One schedule rather than two,
+# because the free plan allows five across the whole account; past that the
+# deploy publishes the code, then fails without adding the schedule.
 [triggers]
-crons = ["17 4 * * *", "*/10 * * * *"]
+crons = ["*/10 * * * *"]
 
 [observability]
 enabled = true
