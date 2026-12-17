@@ -103,6 +103,8 @@ export function showMessage(id, text, kind = "error") {
 const MAIN_NAV = [
   { href: "/home.html", label: "Home", icon: "home" },
   { href: "/library.html", label: "Library", icon: "library" },
+  // The other Feeds pages mark this link too.
+  { href: "/feeds.html", label: "Feeds", icon: "feeds", also: ["/article", "/subscriptions"] },
 ];
 const ACCOUNT_NAV = [
   { href: "/preferences.html", label: "Preferences" },
@@ -113,6 +115,7 @@ const ACCOUNT_NAV = [
 const ICONS = {
   home: "M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
   library: "M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 2.5 15.5-3.5 1z",
+  feeds: "M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14M5 19h.01",
   account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",
   chevron: "m6 9 6 6 6-6",
   upload: "M12 16V4M6 10l6-6 6 6M4 20h16",
@@ -144,7 +147,7 @@ const isHere = (href) => stripHtml(href) === stripHtml(location.pathname);
 function navLink(item, className) {
   return el(
     "a",
-    { href: item.href, class: className, "aria-current": isHere(item.href) ? "page" : null },
+    { href: item.href, class: className, "aria-current": isHere(item.href) ? "page" : item.also?.includes(stripHtml(location.pathname)) ? "true" : null },
     item.icon && className === "tab" ? icon(item.icon, 24) : null,
     el("span", { text: item.label }),
   );

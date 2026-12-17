@@ -120,6 +120,23 @@ Click a book's cover or title to read it in the browser. EPUB, CBZ, MOBI, AZW3 a
 
 Rendering is [foliate-js](https://github.com/johnfactotum/foliate-js), vendored at a pinned commit in `public/vendor/foliate-js` (its README there says which). It runs entirely in the browser: opening a book costs one `/content` request, and R2 downloads are free.
 
+## Feeds
+
+**Feeds** in the main navigation lists unread articles from the sites you follow, newest first. It has the article and a link to the original, and little else: no folders, search or sharing.
+
+- **Follow a site** under **Manage**. Paste the feed's address, or the site's, and the feed it advertises is found.
+- **Opening an article marks it read.** **Mark as unread** at the end of the article puts it back.
+- **Unread shows everything on one page.** **Mark all as read** at the bottom clears what's listed; an article that arrived since the page loaded stays unread.
+- A new subscription starts with its 5 newest articles unread. Up to 25 older ones arrive already read.
+- Feeds are checked about once an hour: every ten minutes a scheduled run checks up to five that are due. More than 30 feeds take longer to get around. A feed that fails says why under **Manage** and is tried again an hour or so later.
+- An article read more than 30 days ago is removed. Unread ones are kept until you read them or unfollow the feed.
+- **Feeds that publish only excerpts show only the excerpt.** Nothing is scraped from the site.
+- Articles are set in Atkinson Hyperlegible Next, at the text size and line spacing set for books on this device.
+- **Pictures load from the publisher**, so their server sees your IP address when you open an article, though not which page you came from. One and two pixel tracking images are left out.
+- Feeds belong to your account. Nobody else sees what you follow or read in the app, administrators included.
+
+[docs/security.md](docs/security.md#feeds) covers how untrusted articles are handled.
+
 ## Free tier
 
 | Limit | Free plan | What it means here |

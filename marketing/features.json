@@ -19,7 +19,7 @@
       "A domain is recommended, since some e-readers dislike workers.dev addresses"
     ]
   },
-  "updated": "2026-12-07",
+  "updated": "2026-12-17",
   "facts": [
     {
       "icon": "scale",
@@ -102,6 +102,15 @@
       "title": "Type you can read",
       "line": "Set books in the publisher's fonts or Atkinson Hyperlegible Next, with light or dark per device.",
       "icon": "type",
+      "section": "reading",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "feeds",
+      "title": "Follow sites too",
+      "line": "New articles from RSS and Atom feeds, read and unread, set in Atkinson Hyperlegible Next.",
+      "icon": "rss",
       "section": "reading",
       "size": "feature",
       "status": "shipped"

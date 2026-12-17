@@ -18,6 +18,8 @@ export interface XmlNode {
   children: XmlNode[];
   /** Direct text content of this element, entities decoded. */
   text: string;
+  /** Where the markup between this element's tags sits in the source. */
+  inner?: [start: number, end: number];
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -64,7 +66,11 @@ function newNode(qualified: string): XmlNode {
   return { name, prefix, attrs: {}, children: [], text: "" };
 }
 
-export function parseXml(source: string): XmlNode {
+/**
+ * `voidTags` are the elements assumed to have no closing tag. Feeds pass an
+ * empty set: RSS and Atom both give `<source>` content.
+ */
+export function parseXml(source: string, voidTags: ReadonlySet<string> = VOID_TAGS): XmlNode {
   const root = newNode("#document");
   const stack: XmlNode[] = [root];
   let i = 0;
@@ -113,6 +119,7 @@ export function parseXml(source: string): XmlNode {
       // Pop to the nearest matching ancestor; ignore a close with no opener.
       for (let s = stack.length - 1; s > 0; s--) {
         if (stack[s].name === name && stack[s].prefix === prefix) {
+          if (stack[s].inner) stack[s].inner![1] = lt;
           stack.length = s;
           break;
         }
@@ -137,7 +144,10 @@ export function parseXml(source: string): XmlNode {
     parseAttributes(body.slice(nameMatch[1].length), node.attrs);
 
     stack[stack.length - 1].children.push(node);
-    if (!selfClosing && !VOID_TAGS.has(node.name)) stack.push(node);
+    if (!selfClosing && !voidTags.has(node.name)) {
+      node.inner = [tagEnd + 1, n];
+      stack.push(node);
+    }
     i = tagEnd + 1;
   }
 

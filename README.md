@@ -37,7 +37,8 @@ It's built for a household, not the public. Every page but the sign-in page need
 - Opens EPUB, CBZ, MOBI, AZW3 and FB2 in the browser, and syncs that position with KOReader too. Opening a book never overwrites your e-reader's place; only turning a page saves.
 - Sets books in the publisher's fonts or Atkinson Hyperlegible Next, a choice saved to your account.
 - Lets each device choose its own light or dark theme, text size, line spacing, line length (up to full width), one or two columns, top-and-bottom and side margins, and whether to show the status bar. Change them while reading from the **Aa** button, or on the Preferences page with a live preview.
-- Keeps a book's own scripts from running, so an untrusted EPUB can't act as you.
+- Follows RSS and Atom feeds, with read and unread articles, set in Atkinson Hyperlegible Next. Each account has its own.
+- Keeps a book's own scripts from running, so an untrusted EPUB can't act as you. Feed articles are rebuilt from a short list of allowed tags.
 - Stores up to roughly 2,000–5,000 EPUBs before it outgrows the free tier.
 
 ## Install

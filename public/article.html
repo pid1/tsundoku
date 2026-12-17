@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article - tsundoku</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/feeds.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+</head>
+<body data-page="article">
+<main class="feeds">
+  <a class="back" href="/feeds.html">All feeds</a>
+  <div id="msg" class="msg" role="status" hidden></div>
+  <article id="article" hidden>
+    <h1 id="title"></h1>
+    <p id="byline" class="muted byline"></p>
+    <div id="original"></div>
+    <div id="body" class="article-body"></div>
+    <footer class="article-foot">
+      <span id="state" class="pill" role="status"></span>
+      <button id="toggle" type="button" class="secondary"></button>
+    </footer>
+  </article>
+</main>
+
+<script type="module" src="/feeds.js"></script>
+</body>
+</html>
