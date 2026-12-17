@@ -16,7 +16,7 @@
 
 ## What is tsundoku?
 
-Tsundoku is a home for your ebooks. Upload them once, read them on any e-reader, and pick up on one device where you stopped on another. It runs on Cloudflare's free tier: one Worker, one R2 bucket and one D1 database.
+Tsundoku is one place for everything you mean to read: your ebooks, and the sites you follow. Upload a book once, read it on any e-reader, and pick up on one device where you stopped on another. Follow a site, and its new articles wait in one unread list. It runs on Cloudflare's free tier: one Worker, one R2 bucket and one D1 database.
 
 It's built for a household, not the public. Every page but the sign-in page needs an account, and an administrator creates the accounts.
 
