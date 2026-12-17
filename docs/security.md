@@ -43,6 +43,15 @@ So the design stands, for a different reason than first assumed. It isn't the 10
 
 A book is untrusted content. The reader renders each chapter in a `blob:` frame, which inherits the reader page's Content-Security-Policy (`public/_headers`). That policy runs only scripts served by this site, so a script inside an EPUB never runs with your session.
 
+## Feeds
+
+An article is untrusted content too, and unlike a book it arrives without anyone choosing it.
+
+- **Nothing from a feed is served as a page.** The publisher's HTML is stored as sent and returned only inside JSON. [`public/article-html.js`](../public/article-html.js) parses it into an inert document and builds new elements from a list of allowed tags, copying only link and image addresses, alt text and image dimensions. The browser that displays the article is the one that parsed it, so there is no second parser to disagree with.
+- **A Content-Security-Policy backs that up.** The Feeds pages run only scripts served by this site, apply no inline style, frame nothing and submit nothing. Only images may come from elsewhere.
+- **Addresses are checked before every request, redirects included.** Only http and https on the standard ports, and no IP addresses, local names or credentials. A hostname that resolves to a private address is not caught by this, but a Worker has no private network to reach. `global_fetch_strictly_public` keeps a fetch to another host on the same Cloudflare zone from skipping that zone's protections.
+- **Responses stop at 5 MB and ten seconds.** A feed is marked as checked before it is fetched, so one that exhausts the Worker's CPU limit can't block the rest.
+
 ## Known unknowns
 
 1. **The KOReader document hash is settled against LuaJIT, not yet against a device.** `bit.lshift(1024, -2)` returns `0` in real LuaJIT, because the shift count is masked to five bits. So the first sample is at offset 0, and `partial_md5` is the column KOReader computes. KOReader's loop was run in LuaJIT and matched both stored columns byte for byte on files up to 3.6 MB, and that pair is pinned in `test/unit/partialmd5.test.ts`. What's still unconfirmed is what a given KOReader build writes to its sidecar. [`test/conformance/partial-md5.md`](../test/conformance/partial-md5.md) has the evidence and the device procedure.

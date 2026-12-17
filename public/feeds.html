@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feeds - tsundoku</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/feeds.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+</head>
+<body data-page="list">
+<main class="feeds">
+  <div class="page-head">
+    <h1>Feeds</h1>
+    <a class="button secondary" href="/subscriptions.html">Manage</a>
+  </div>
+  <nav class="views" aria-label="Articles">
+    <a id="show-unread" href="/feeds.html">Unread</a>
+    <a id="show-read" href="/feeds.html?show=read">Read</a>
+  </nav>
+  <div id="msg" class="msg" role="status" hidden></div>
+  <ul id="articles" class="articles"></ul>
+  <div id="empty" class="resume empty" hidden></div>
+  <button id="more" type="button" class="secondary" hidden>Show more</button>
+  <button id="read-all" type="button" class="secondary" hidden>Mark all as read</button>
+</main>
+
+<script type="module" src="/feeds.js"></script>
+</body>
+</html>

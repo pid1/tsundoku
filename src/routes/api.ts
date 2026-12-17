@@ -44,7 +44,7 @@ import { parsePreferences } from "../preferences.js";
 import type { Book } from "../types.js";
 import { clampInt, detectFormat, generatePassword, nowSeconds, slugify, sortTitle, titleFromFilename, toHex, ulid } from "../util.js";
 
-async function requireSession(c: RouteContext): Promise<Principal | Response> {
+export async function requireSession(c: RouteContext): Promise<Principal | Response> {
   const session = await readSession(c.env, c.request);
   if (session) return session;
   // Scripts and curl may use Basic against the API too.

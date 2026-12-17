@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage feeds - tsundoku</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/feeds.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+</head>
+<body data-page="subscriptions">
+<main class="feeds">
+  <a class="back" href="/feeds.html">All feeds</a>
+  <h1>Manage feeds</h1>
+  <div id="msg" class="msg" role="status" hidden></div>
+  <form id="add">
+    <label for="url">Website or feed address</label>
+    <input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="2000">
+    <button id="add-button">Follow</button>
+  </form>
+  <h2 id="feeds-h" hidden>Following</h2>
+  <ul id="feeds" class="subscriptions"></ul>
+  <dialog id="unfollow" aria-labelledby="unfollow-h">
+    <h2 id="unfollow-h">Unfollow this feed?</h2>
+    <p><strong id="unfollow-name"></strong> and its saved articles will be removed, unread ones included.</p>
+    <div class="dialog-actions">
+      <button id="unfollow-cancel" type="button" class="secondary">Cancel</button>
+      <button id="unfollow-confirm" type="button" class="danger">Unfollow</button>
+    </div>
+  </dialog>
+</main>
+
+<script type="module" src="/feeds.js"></script>
+</body>
+</html>
