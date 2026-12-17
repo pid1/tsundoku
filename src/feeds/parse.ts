@@ -20,6 +20,8 @@ export interface ParsedItem {
 
 export interface ParsedFeed {
   title: string;
+  /** Seconds the feed asks readers to wait between checks (RSS `<ttl>`, in minutes there); 0 if it doesn't. */
+  ttl: number;
   items: ParsedItem[];
 }
 
@@ -124,6 +126,7 @@ export function parseFeed(source: string, base: string): ParsedFeed | null {
   if (!root) return null;
 
   let title: string;
+  let ttl = 0;
   let items: ParsedItem[];
   if (root.name === "feed") {
     title = deepText(firstChild(root, "title") ?? root.children[0] ?? root);
@@ -132,6 +135,8 @@ export function parseFeed(source: string, base: string): ParsedFeed | null {
     const channel = firstChild(root, "channel");
     if (!channel) return null;
     title = textOf(channel, "title");
+    const minutes = textOf(channel, "ttl");
+    if (/^\d{1,6}$/.test(minutes)) ttl = Number(minutes) * 60;
     // RSS 1.0 puts the items beside the channel, not in it.
     items = [...children(channel, "item"), ...children(root, "item")].map((i) => rssItem(i, base));
   }
@@ -148,6 +153,7 @@ export function parseFeed(source: string, base: string): ParsedFeed | null {
 
   return {
     title: plain(title, 200) || new URL(base).hostname,
+    ttl,
     items: items.slice(0, MAX_ITEMS).map((i) => ({
       ...i,
       guid: i.guid.slice(0, 1000),

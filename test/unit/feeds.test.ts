@@ -2,8 +2,9 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import initSql from "../../migrations/0001_init.sql?raw";
 import feedsSql from "../../migrations/0005_feeds.sql?raw";
+import scheduleSql from "../../migrations/0006_feed_schedule.sql?raw";
 import { getItem, deleteFeed, listFeeds, listItems, markItemsRead, pruneReadItems, setItemRead } from "../../src/db/feeds.js";
-import { fetchText, urlComplaint } from "../../src/feeds/fetch.js";
+import { fetchText, freshFor, urlComplaint } from "../../src/feeds/fetch.js";
 import type { Fetcher } from "../../src/feeds/fetch.js";
 import { discoverFeed, MAX_ITEMS, parseFeed } from "../../src/feeds/parse.js";
 import { pollDueFeeds, subscribe, UNREAD_ON_SUBSCRIBE } from "../../src/feeds/poll.js";
@@ -112,6 +113,16 @@ describe("fetchText", () => {
     await expect(fetchText(BASE, {}, fetcher)).rejects.toThrow("larger than 5 MB");
   });
 
+  it("reads how long an answer stays fresh", () => {
+    const fresh = (headers: Record<string, string>) => freshFor(new Headers(headers));
+    expect(fresh({})).toBe(0);
+    expect(fresh({ "cache-control": "public, max-age=600", age: "100" })).toBe(500);
+    expect(fresh({ "cache-control": "s-maxage=600" })).toBe(0);
+    expect(fresh({ "cache-control": "no-cache, max-age=600" })).toBe(0);
+    expect(fresh({ expires: new Date(Date.now() + 7_200_000).toUTCString() })).toBeGreaterThan(7100);
+    expect(fresh({ expires: "0" })).toBe(0);
+  });
+
   it("decodes the charset the XML declares", async () => {
     const bytes = Uint8Array.from([...`<?xml version="1.0" encoding="ISO-8859-1"?><a>caf`].map((c) => c.charCodeAt(0)).concat(0xe9));
     expect((await fetchText(BASE, {}, async () => new Response(bytes))).body).toContain("café");
@@ -122,12 +133,12 @@ describe("subscriptions", () => {
   const db = (env as unknown as { DB: D1Database }).DB;
   const serve = (body: string, headers: Record<string, string> = {}): Fetcher => async () => new Response(body, { headers });
   const unread = (user = "u1") => listItems(db, user, { read: false, before: null, limit: 100 });
-  const due = () => db.prepare("UPDATE feeds SET checked_at = 0").run();
+  const due = () => db.prepare("UPDATE feeds SET next_check_at = 0").run();
 
   beforeEach(async () => {
     await db.batch(["feed_items", "feeds"].map((t) => db.prepare(`DROP TABLE IF EXISTS ${t}`)));
     const users = /CREATE TABLE users[\s\S]*?\n\);/.exec(initSql)![0].replace("CREATE TABLE", "CREATE TABLE IF NOT EXISTS");
-    const statements = [users, ...feedsSql.replace(/--.*$/gm, "").split(";")].filter((s) => s.trim());
+    const statements = [users, ...(feedsSql + scheduleSql).replace(/--.*$/gm, "").split(";")].filter((s) => s.trim());
     await db.batch(statements.map((s) => db.prepare(s)));
     for (const id of ["u1", "u2"]) {
       await db
@@ -202,7 +213,7 @@ describe("subscriptions", () => {
 
   it("sends validators back, and a 304 clears an earlier error", async () => {
     await subscribe(db, "u1", BASE, serve(rss(item(1)), { etag: '"v1"' }));
-    await db.prepare("UPDATE feeds SET checked_at = 0, error = 'x'").run();
+    await db.prepare("UPDATE feeds SET next_check_at = 0, error = 'x'").run();
     let sent: string | null = null;
     await pollDueFeeds(db, async (_url, init) => {
       sent = new Headers(init.headers).get("if-none-match");
@@ -220,6 +231,42 @@ describe("subscriptions", () => {
     expect((await listFeeds(db, "u1")).map((f) => f.error)).toEqual(["The site answered with error 500", null]);
     expect(await unread()).toHaveLength(3);
     await pollDueFeeds(db, () => Promise.reject(new Error("nothing is due, so nothing should be fetched")));
+  });
+
+  it("waits as long as the site asks, between an hour and a day", async () => {
+    const wait = async (body: string, headers: Record<string, string> = {}) => {
+      await db.prepare("DELETE FROM feeds").run();
+      await subscribe(db, "u1", BASE, serve(body, headers));
+      const first = (await db.prepare("SELECT next_check_at - checked_at AS s FROM feeds").first<number>("s"))!;
+      // The same answer as a 304 must not forget the feed's own ttl.
+      await due();
+      await pollDueFeeds(db, async () => new Response(null, { status: 304, headers }));
+      const second = (await db.prepare("SELECT next_check_at - checked_at AS s FROM feeds").first<number>("s"))!;
+      expect(Math.abs(first - second)).toBeLessThan(3);
+      return Math.round(first / 60);
+    };
+    const ttl = (n: number) => rss(`<ttl>${n}</ttl>${item(1)}`);
+    expect(await wait(rss(item(1)))).toBe(60);
+    expect(await wait(rss(item(1)), { "cache-control": "max-age=300" })).toBe(60);
+    expect(await wait(rss(item(1)), { "cache-control": "public, max-age=10800" })).toBe(180);
+    expect(await wait(ttl(120))).toBe(120);
+    expect(await wait(ttl(120), { "cache-control": "max-age=10800" })).toBe(180);
+    expect(await wait(ttl(999_999))).toBe(24 * 60);
+  });
+
+  it("backs off while a feed keeps failing, honors Retry-After, and recovers", async () => {
+    await subscribe(db, "u1", BASE, serve(rss(item(1))));
+    const poll = async (fetcher: Fetcher) => {
+      await due();
+      await pollDueFeeds(db, fetcher);
+      return Math.round((await db.prepare("SELECT next_check_at - checked_at AS s FROM feeds").first<number>("s"))! / 3600);
+    };
+    const down: Fetcher = async () => new Response("", { status: 503 });
+    const waits: number[] = [];
+    for (let n = 0; n < 7; n++) waits.push(await poll(down));
+    expect(waits).toEqual([1, 2, 4, 8, 16, 24, 24]);
+    expect(await poll(serve(rss(item(1))))).toBe(1);
+    expect(await poll(async () => new Response("", { status: 429, headers: { "retry-after": "18000" } }))).toBe(5);
   });
 
   it("stores large articles across several statements", async () => {
