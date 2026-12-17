@@ -5,9 +5,9 @@
     "name": "tsundoku",
     "owner": "pid1",
     "kind": "Self-hosted web app",
-    "tagline": "A home for the ebooks you keep meaning to read",
+    "tagline": "One place for everything you mean to read",
     "free": true,
-    "intro": "Upload your ebooks once and read them anywhere. tsundoku serves your library to e-readers, keeps your place in step with KOReader, and opens the same book in your browser at the same paragraph. It runs on Cloudflare's free tier.",
+    "intro": "Your ebooks and the sites you follow, together. Upload a book and it's on your e-reader and in your browser, at the paragraph where you stopped. Follow a site and its new articles wait until you've read them. It runs on Cloudflare's free tier.",
     "status": "stable",
     "repo_url": "https://github.com/pid1/tsundoku",
     "license": "Open source, BSD 3-Clause",
@@ -100,7 +100,7 @@
     {
       "id": "themes",
       "title": "Type you can read",
-      "line": "Set books in the publisher's fonts or Atkinson Hyperlegible Next, with light or dark per device.",
+      "line": "Set books in the publisher's fonts or Atkinson Hyperlegible Next, with light or dark per device. Articles use Atkinson Hyperlegible Next too.",
       "icon": "type",
       "section": "reading",
       "size": "feature",
@@ -108,17 +108,18 @@
     },
     {
       "id": "feeds",
-      "title": "Follow sites too",
-      "line": "New articles from RSS and Atom feeds, read and unread, set in Atkinson Hyperlegible Next.",
+      "title": "Follow the sites you read",
+      "line": "Paste a site's address and its new articles collect in one unread list, each with a link to the original. It works with any site that has an RSS or Atom feed.",
       "icon": "rss",
       "section": "reading",
-      "size": "feature",
-      "status": "shipped"
+      "size": "headline",
+      "status": "shipped",
+      "exhibit": "feeds"
     },
     {
       "id": "accounts",
       "title": "An account for each reader",
-      "line": "Places are kept per person. An administrator makes the accounts, and nobody can sign themselves up.",
+      "line": "Your place, your feeds and what you've read are kept per person. An administrator makes the accounts, and nobody can sign themselves up.",
       "icon": "users",
       "section": "private",
       "size": "feature",
@@ -126,8 +127,8 @@
     },
     {
       "id": "safe",
-      "title": "Books can't run code",
-      "line": "Scripts inside a book never run, so a file from anywhere can't act as you.",
+      "title": "Nothing you read can run code",
+      "line": "Scripts inside a book or an article never run, so a file or a feed from anywhere can't act as you.",
       "icon": "shield-check",
       "section": "private",
       "size": "feature",
@@ -161,6 +162,15 @@
       "status": "shipped"
     },
     {
+      "id": "feed-manners",
+      "title": "Easy on the sites you follow",
+      "line": "Feeds are checked about once an hour, or less often when a site asks. An unchanged feed isn't downloaded again when the site supports it.",
+      "icon": "clock",
+      "section": "reading",
+      "size": "detail",
+      "status": "shipped"
+    },
+    {
       "id": "agent",
       "title": "An agent can set it up",
       "line": "Paste the prompt in the README into a coding agent to deploy it for you.",
@@ -189,6 +199,13 @@
       "src": "assets/reader.jpg",
       "alt": "Pride and Prejudice open in the browser in two columns",
       "source": "Screenshot in the repo, demo data"
+    },
+    "feeds": {
+      "type": "image",
+      "src": "assets/feeds.jpg",
+      "alt": "The Feeds page: a list of unread articles, each with its site and date",
+      "caption": "Demo articles from made-up sites.",
+      "source": "Screenshot of a local instance, 2026-12-17, fictional feeds"
     }
   },
   "steps": [
@@ -232,6 +249,10 @@
     {
       "title": "OPDS 2.0 only",
       "line": "Readers that only speak the older OPDS 1.2 can't browse the catalog."
+    },
+    {
+      "title": "Feeds show what the site sends",
+      "line": "If a feed carries only excerpts, you get the excerpt and a link. There are no folders or search for articles, and read ones are removed after 30 days."
     },
     {
       "title": "Household size",
