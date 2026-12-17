@@ -128,7 +128,8 @@ Rendering is [foliate-js](https://github.com/johnfactotum/foliate-js), vendored 
 - **Opening an article marks it read.** **Mark as unread** at the end of the article puts it back.
 - **Unread shows everything on one page.** **Mark all as read** at the bottom clears what's listed; an article that arrived since the page loaded stays unread.
 - A new subscription starts with its 5 newest articles unread. Up to 25 older ones arrive already read.
-- Feeds are checked about once an hour: every ten minutes a scheduled run checks up to five that are due. More than 30 feeds take longer to get around. A feed that fails says why under **Manage** and is tried again an hour or so later.
+- Feeds are checked about once an hour: every ten minutes a scheduled run checks up to five that are due. More than 30 feeds take longer to get around.
+- **Checks go easy on the sites.** A site that supports it is asked only for what changed. One that asks for longer between checks, with its cache headers or the feed's `ttl`, gets it, up to a day. A feed that fails says why under **Manage** and is tried again after one hour, then two, four and so on up to a day, or when the site says to.
 - An article read more than 30 days ago is removed. Unread ones are kept until you read them or unfollow the feed.
 - **Feeds that publish only excerpts show only the excerpt.** Nothing is scraped from the site.
 - Articles are set in Atkinson Hyperlegible Next, at the text size and line spacing set for books on this device.
