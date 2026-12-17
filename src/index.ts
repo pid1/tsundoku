@@ -26,8 +26,14 @@ registerContentRoutes(router);
 registerApiRoutes(router);
 registerFeedRoutes(router);
 
-/** The feed poll's schedule. Must match an entry in wrangler.toml's crons. */
-const FEED_CRON = "*/10 * * * *";
+/**
+ * One run a day does housekeeping instead of feeds: 04:10 UTC. It relies on the
+ * schedule in wrangler.toml firing exactly once in each ten minutes.
+ */
+export function isHousekeepingRun(scheduledTime: number): boolean {
+  const at = new Date(scheduledTime);
+  return at.getUTCHours() === 4 && Math.floor(at.getUTCMinutes() / 10) === 1;
+}
 
 /**
  * Seeds the first administrator from ADMIN_USERNAME / ADMIN_PASSWORD, and only
@@ -98,7 +104,7 @@ export default {
 
   /** The feed poll, or nightly housekeeping (PLAN.md section 11). */
   async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(event.cron === FEED_CRON ? pollDueFeeds(env.DB) : housekeeping(env));
+    ctx.waitUntil(isHousekeepingRun(event.scheduledTime) ? housekeeping(env) : pollDueFeeds(env.DB));
   },
 };
 
