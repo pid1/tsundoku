@@ -2,6 +2,7 @@ import { Router } from "./router.js";
 import type { Env } from "./types.js";
 import { registerApiRoutes } from "./routes/api.js";
 import { registerContentRoutes } from "./routes/content.js";
+import { registerFeedRoutes } from "./routes/feeds.js";
 import { registerKosyncRoutes } from "./routes/kosync.js";
 import { registerOpdsRoutes } from "./routes/opds.js";
 import { securityHeaders } from "./http/responses.js";
@@ -15,12 +16,24 @@ import {
   stats,
 } from "./db/queries.js";
 import { verifiersFor } from "./auth/password.js";
+import { pruneReadItems } from "./db/feeds.js";
+import { pollDueFeeds } from "./feeds/poll.js";
 
 const router = new Router();
 registerKosyncRoutes(router);
 registerOpdsRoutes(router);
 registerContentRoutes(router);
 registerApiRoutes(router);
+registerFeedRoutes(router);
+
+/**
+ * One run a day does housekeeping instead of feeds: 04:10 UTC. It relies on the
+ * schedule in wrangler.toml firing exactly once in each ten minutes.
+ */
+export function isHousekeepingRun(scheduledTime: number): boolean {
+  const at = new Date(scheduledTime);
+  return at.getUTCHours() === 4 && Math.floor(at.getUTCMinutes() / 10) === 1;
+}
 
 /**
  * Seeds the first administrator from ADMIN_USERNAME / ADMIN_PASSWORD, and only
@@ -89,9 +102,9 @@ export default {
     return env.ASSETS.fetch(request);
   },
 
-  /** Nightly housekeeping. See PLAN.md section 11. */
-  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(housekeeping(env));
+  /** The feed poll, or nightly housekeeping (PLAN.md section 11). */
+  async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(isHousekeepingRun(event.scheduledTime) ? housekeeping(env) : pollDueFeeds(env.DB));
   },
 };
 
@@ -113,7 +126,10 @@ async function housekeeping(env: Env): Promise<void> {
   // 3. Drop expired rate-limit counters.
   await pruneAuthFailures(env.DB);
 
-  // 4. Report storage against the free tier, so the ceiling is never a surprise.
+  // 4. Drop the text of articles read a month ago.
+  await pruneReadItems(env.DB);
+
+  // 5. Report storage against the free tier, so the ceiling is never a surprise.
   const s = await stats(env.DB);
   const gib = s.bytes / (1024 * 1024 * 1024);
   console.log(
