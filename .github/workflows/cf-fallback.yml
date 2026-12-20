@@ -99,7 +99,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.check.outputs.deploy == 'true'
         with:
-          node-version: 26.14.0
+          node-version: 26.15.0
 
       # Deploy with the wrangler version package-lock.json pins, the same one
       # Workers Builds installs, rather than whatever npx resolves today.
