@@ -12,6 +12,7 @@ The README is tsundoku's homepage and its documentation. The repository's GitHub
 ### Build and test
 - Install with `npm ci`, then run `npm run typecheck` (tsc --noEmit) and `npm test` (vitest inside workerd through @cloudflare/vitest-plugin). Passing is a clean typecheck and every test passing. Neither needs a Cloudflare account.
 - Run the app with `npm run db:migrate:local`, then `npx wrangler dev --port 8787 --ip 127.0.0.1 --var PEPPER:ci-pepper --var SESSION_KEY:ci-session --var ADMIN_USERNAME:ciuser --var ADMIN_PASSWORD:cipassword`. `GET /healthcheck` answers `{"state":"OK"}`. The first authenticated request seeds the admin account.
+- With `wrangler dev --persist-to DIR`, apply the migrations with `npx wrangler d1 migrations apply tsundoku --local --persist-to DIR` first, so that both use the same local D1.
 - The kosync protocol check clones https://github.com/pid1/kosync-conformance and runs its `verify.mjs` against the local Worker, as .github/workflows/kosync-conformance.yml does. Passing is "conformant (every MUST satisfied)".
 - Never run `npm run deploy`, `npm run db:migrate`, `npm run setup` or `npm run db:backup`. They write to the Cloudflare account.
 - vitest.config.ts sets its own `compatibilityDate` for the tests. Keep it equal to `compatibility_date` in wrangler.toml.
