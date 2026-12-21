@@ -53,4 +53,4 @@ The web UI (everything in public/ except the reader's page area) follows these r
 
 ### Deploys outside CI
 - Cloudflare Workers Builds deploys the Worker on every push to main, with build command `./build.sh` and deploy command `npx wrangler deploy` (wrangler.toml). .github/workflows/cf-fallback.yml deploys only when the live `/.build-id` does not match the pushed commit.
-- Workers Builds installs from package-lock.json with its default npm 10.9.2 and Node 24.22.1, because package.json sets no `packageManager` and the repo has no .node-version. npm 10 ignores `min-release-age` in .npmrc.
+- `packageManager` in package.json pins the npm that Workers Builds installs with. Its default, npm 10.9.2, ignores `min-release-age` in .npmrc. Node there stays on the image default, 24.22.1, because the repo has no .node-version.
