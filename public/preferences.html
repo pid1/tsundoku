@@ -26,7 +26,7 @@
   <section class="panel" style="margin-top:1.25rem">
     <h2 style="margin-top:0">Reading on this device</h2>
     <p class="muted" style="font-size:0.9rem">
-      Theme, text size, spacing, margins and the status bar for the web reader. Saved in this browser only, so
+      Theme, colors, text size, spacing, margins and the status bar for the web reader. Saved in this browser only, so
       a phone and a laptop can each have their own. The reader's <strong>Aa</strong> button has the same
       settings, the font included.
     </p>
@@ -55,7 +55,7 @@
 <style>
   .prefs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
   .prefs-preview { position: sticky; top: 4.5rem; }
-  .preview-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.4rem; }
+  .preview-label { font-size: var(--text-sm); color: var(--muted); margin-bottom: 0.4rem; }
   .preview {
     padding: 1.5rem 1.5rem;
     border-radius: var(--radius);
@@ -65,7 +65,7 @@
     overflow: hidden;
   }
   .preview .page { margin: 0 auto; max-width: 100%; }
-  .preview h3 { margin: 0 0 0.75em; font-size: 1.3em; line-height: 1.25; }
+  .preview h3 { font-family: inherit; letter-spacing: 0; margin: 0 0 0.75em; font-size: 1.3em; line-height: 1.25; }
   .preview p { margin: 0 0 0.9em; text-indent: 1.5em; }
   .preview p:first-of-type { text-indent: 0; }
 
@@ -97,11 +97,10 @@ import {
   loadDeviceSettings,
   mountChrome,
   READER_FONTS,
-  READER_THEMES,
   readerFontForm,
-  resolveTheme,
   showMessage,
 } from "/app.js";
+import { readingTheme, themeChoices } from "/reader-theme.js";
 
 await mountChrome();
 
@@ -116,12 +115,12 @@ document.head.append(style);
 let accountFont = "publisher";
 let device = loadDeviceSettings();
 function renderPreview() {
-  const t = READER_THEMES[resolveTheme(device.theme)];
+  const t = readingTheme(device);
   const preview = document.getElementById("preview");
   const page = preview.querySelector(".page");
   Object.assign(preview.style, {
-    background: t.bg,
-    color: t.fg,
+    background: t.page,
+    color: t.text,
     borderColor: t.line,
     padding: `${device.marginV}px ${device.marginH}px`,
   });
@@ -137,7 +136,7 @@ function renderPreview() {
   page.querySelector("a").style.color = t.link;
 }
 document.getElementById("device").replaceChildren(
-  deviceSettingsForm({ ...device }, (next) => {
+  deviceSettingsForm({ ...device }, themeChoices(device), (next) => {
     device = next;
     renderPreview();
   }),

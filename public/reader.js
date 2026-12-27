@@ -20,9 +20,9 @@ import {
   readerDisplayCss,
   readerFontCss,
   readerFontForm,
-  resolveTheme,
   setFinished,
 } from "/app.js";
+import { applyTheme, readingTheme, themeChoices } from "/reader-theme.js";
 import { fromXPointer, isXPointer, toXPointer } from "/xpointer.js";
 
 /** Formats whose position KOReader can read back: an XPointer, or a page number. */
@@ -208,7 +208,7 @@ function wireNavigation(view, onMove) {
 
 // Theme the bars before anything downloads, so a dark-mode reader does not
 // flash light while a large book loads.
-document.documentElement.dataset.theme = resolveTheme(loadDeviceSettings().theme);
+applyTheme(readingTheme(loadDeviceSettings()));
 
 async function main() {
   const bookId = new URLSearchParams(location.search).get("book");
@@ -267,9 +267,10 @@ async function main() {
   };
   const applyDisplay = (settings) => {
     display = settings;
-    document.documentElement.dataset.theme = resolveTheme(settings.theme);
+    const theme = readingTheme(settings);
+    applyTheme(theme);
     $("footer").hidden = !settings.statusBar;
-    view.renderer.setStyles?.(BASE_CSS + readerDisplayCss(settings) + readerFontCss(font));
+    view.renderer.setStyles?.(BASE_CSS + readerDisplayCss(settings, theme) + readerFontCss(font));
     layout();
   };
   applyDisplay(display);
@@ -295,7 +296,7 @@ async function main() {
       },
     ),
   );
-  $("settings-form").replaceChildren(deviceSettingsForm({ ...display }, applyDisplay));
+  $("settings-form").replaceChildren(deviceSettingsForm({ ...display }, themeChoices(display), applyDisplay));
   $("display").addEventListener("click", () => $("settings").showModal());
   $("settings-close").addEventListener("click", () => $("settings").close());
   $("settings").addEventListener("click", (event) => {
