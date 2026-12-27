@@ -101,10 +101,10 @@ export function showMessage(id, text, kind = "error") {
 // copy, and they drifted: Help's lacked Admin and Sign out. AGENTS.md "Design
 // system" describes the layout.
 const MAIN_NAV = [
-  { href: "/home.html", label: "Home", icon: "home" },
-  { href: "/library.html", label: "Library", icon: "library" },
+  { href: "/home.html", label: "Home" },
+  { href: "/library.html", label: "Library" },
   // The other Feeds pages mark this link too.
-  { href: "/feeds.html", label: "Feeds", icon: "feeds", also: ["/article", "/subscriptions"] },
+  { href: "/feeds.html", label: "Feeds", also: ["/article", "/subscriptions"] },
 ];
 const ACCOUNT_NAV = [
   { href: "/preferences.html", label: "Preferences" },
@@ -114,10 +114,6 @@ const ACCOUNT_NAV = [
 ];
 
 const ICONS = {
-  home: "M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
-  library: "M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 2.5 15.5-3.5 1z",
-  feeds: "M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14M5 19h.01",
-  account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",
   chevron: "m6 9 6 6 6-6",
   upload: "M12 16V4M6 10l6-6 6 6M4 20h16",
   play: "M7 4v16l13-8z",
@@ -149,7 +145,6 @@ function navLink(item, className) {
   return el(
     "a",
     { href: item.href, class: className, "aria-current": isHere(item.href) ? "page" : item.also?.includes(stripHtml(location.pathname)) ? "true" : null },
-    item.icon && className === "tab" ? icon(item.icon, 24) : null,
     el("span", { text: item.label }),
   );
 }
@@ -214,7 +209,6 @@ function mountAccountMenu(user) {
   const headerButton = el(
     "button",
     { type: "button", class: "account-button", "aria-expanded": "false", "aria-controls": "account-menu" },
-    el("span", { class: "avatar", "aria-hidden": "true", text: name.slice(0, 1).toUpperCase() }),
     el("span", { class: "account-name", text: name }),
     icon("chevron", 16),
   );
@@ -222,7 +216,6 @@ function mountAccountMenu(user) {
   const tabButton = el(
     "button",
     { type: "button", class: "tab", "aria-expanded": "false", "aria-controls": "account-menu", "data-current": accountHere ? "" : null },
-    icon("account", 24),
     el("span", { text: "Account" }),
   );
   const tabbar = el(
@@ -360,17 +353,9 @@ export function readerHref(book) {
 // phone held at arm's length is wrong for a laptop. The font family is the
 // exception and stays on the account (see READER_FONTS above).
 //
-// Colours follow WCAG 2.2 AAA with room to spare, but stop short of black on
-// white: 21:1 causes halation for some readers (dyslexia, astigmatism, Irlen
-// syndrome), and a warm off-white cuts glare. Measured ratios:
-//   light  #222222 on #FAFAF7  15.2:1   muted #545454  7.2:1   link #1A4A8F  8.3:1
-//   dark   #E6E6E6 on #121212  15.0:1   muted #A0A0A0  7.2:1   link #8AB4F8  8.9:1
-// Dark mode uses a near-black, not #000, so bright letters do not appear to bleed.
-
-export const READER_THEMES = {
-  light: { label: "Light", bg: "#FAFAF7", fg: "#222222", muted: "#545454", line: "#E2E0D8", link: "#1A4A8F", scheme: "light" },
-  dark: { label: "Dark", bg: "#121212", fg: "#E6E6E6", muted: "#A0A0A0", line: "#2E2E2E", link: "#8AB4F8", scheme: "dark" },
-};
+// The colors come from a theme (/themes, picked by reader-theme.js). They stop
+// short of black on white: 21:1 causes halation for some readers (dyslexia,
+// astigmatism, Irlen syndrome).
 
 export const DEVICE_SETTING_OPTIONS = {
   theme: [["system", "Match system"], ["light", "Light"], ["dark", "Dark"]],
@@ -396,6 +381,9 @@ export const DEVICE_SETTING_OPTIONS = {
  */
 export const DEFAULT_DEVICE_SETTINGS = {
   theme: "system",
+  // Theme ids; null is the default for that scheme.
+  lightTheme: null,
+  darkTheme: null,
   fontSize: 18,
   lineHeight: 1.6,
   lineLength: 65,
@@ -425,6 +413,8 @@ export function loadDeviceSettings() {
   };
   return {
     theme: pick(raw.theme, o.theme, d.theme),
+    lightTheme: typeof raw.lightTheme === "string" ? raw.lightTheme : d.lightTheme,
+    darkTheme: typeof raw.darkTheme === "string" ? raw.darkTheme : d.darkTheme,
     fontSize: range(raw.fontSize, o.fontSize, d.fontSize),
     lineHeight: pick(Number(raw.lineHeight), o.lineHeight, d.lineHeight),
     lineLength: pick(Number(raw.lineLength), o.lineLength, d.lineLength),
@@ -441,12 +431,6 @@ export function saveDeviceSettings(settings) {
   } catch {
     // Not fatal: the settings apply for this visit and are forgotten after.
   }
-}
-
-/** "light" or "dark": the theme to draw, with "system" resolved. */
-export function resolveTheme(theme) {
-  if (theme === "light" || theme === "dark") return theme;
-  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 /**
@@ -479,19 +463,18 @@ export function paginatorLayout(settings, width) {
 }
 
 /**
- * CSS that applies the device settings to a book. Size and spacing override
+ * CSS that applies the device settings and a reading theme to a book. Size and spacing override
  * the publisher with !important, as any reading app must for the settings to
  * do anything. In dark mode every element's colour and background is reset as
  * well, since a book that sets black text on its paragraphs would otherwise be
- * black on near-black. Light mode leaves a publisher's colours alone: dark text
- * on the off-white page reads fine. Images are never touched.
+ * black on near-black. A light theme leaves a publisher's colours alone: dark text
+ * on a light page reads fine. Images are never touched.
  */
-export function readerDisplayCss(settings) {
-  const t = READER_THEMES[resolveTheme(settings.theme)];
+export function readerDisplayCss(settings, t) {
   const dark = t.scheme === "dark";
   return `
 html { color-scheme: ${t.scheme}; font-size: ${settings.fontSize}px !important; }
-html, body { background: ${t.bg} !important; color: ${t.fg} !important; }
+html, body { background: ${t.page} !important; color: ${t.text} !important; }
 body { font-weight: 400; }
 p, li, blockquote, dd, dt, div, td, th { line-height: ${settings.lineHeight} !important; }
 a:link, a:visited { color: ${t.link} !important; }
@@ -505,9 +488,11 @@ ${dark ? `body *:not(img):not(svg):not(svg *):not(video):not(a) {
 /**
  * The display controls, shared by the reader's Aa panel and the Preferences
  * page so the two always offer the same things. Each change is saved to this
- * device and handed to `onChange`.
+ * device and handed to `onChange`. `themes` is what to offer for each scheme
+ * and which is chosen: { light: { options, chosen }, dark: { options, chosen } }.
+ * A scheme with one theme has nothing to choose, so it gets no menu.
  */
-export function deviceSettingsForm(settings, onChange) {
+export function deviceSettingsForm(settings, themes, onChange) {
   const o = DEVICE_SETTING_OPTIONS;
   const update = (patch) => {
     Object.assign(settings, patch);
@@ -561,8 +546,22 @@ export function deviceSettingsForm(settings, onChange) {
       ...options.map(([v, label]) => el("option", { value: String(v), selected: v === value, text: label })),
     );
 
+  const themeSelect = (id, { options, chosen }, key) =>
+    el(
+      "select",
+      { id, onchange: (event) => update({ [key]: event.target.value }) },
+      ...options.map((t) => el("option", { value: t.id, selected: t.id === chosen.id, text: t.name })),
+    );
+
   const field = (label, control, id) =>
     el("div", { class: "field" }, el(id ? "label" : "span", { class: "label", for: id, text: label }), control);
+
+  const colorMenus = [
+    ["Light colors", "ds-light-theme", themes.light, "lightTheme"],
+    ["Dark colors", "ds-dark-theme", themes.dark, "darkTheme"],
+  ]
+    .filter(([, , { options }]) => options.length > 1)
+    .map(([label, id, choice, key]) => field(label, themeSelect(id, choice, key), id));
 
   const statusBar = el(
     "label",
@@ -579,6 +578,7 @@ export function deviceSettingsForm(settings, onChange) {
     "div",
     { class: "device-settings" },
     field("Theme", segmented("theme", "Theme")),
+    colorMenus.length ? el("div", { class: "row" }, ...colorMenus) : null,
     field("Text size", stepper("fontSize", "px", "A−", "A+", ["Smaller text", "Larger text"])),
     el(
       "div",

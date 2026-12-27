@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="tsundoku">
-  <rect width="64" height="64" rx="12" fill="#7a4b2a"/>
-  <g fill="#fbfaf7">
-    <rect x="14" y="40" width="36" height="7" rx="1.5"/>
-    <rect x="17" y="31" width="30" height="7" rx="1.5" opacity="0.88"/>
-    <rect x="20" y="22" width="24" height="7" rx="1.5" opacity="0.76"/>
-    <rect x="23" y="13" width="18" height="7" rx="1.5" opacity="0.64"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="tsundoku"><rect width="64" height="64" rx="13" fill="#12161B"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="12.3" fill="none" stroke="#314C43" stroke-width="1.5"/><rect x="14.0" y="43.0" width="36.0" height="7.5" rx="2" fill="#82D0B9" /><rect x="17.0" y="33.5" width="30.0" height="7.5" rx="2" fill="#6FB19D" /><rect x="20.0" y="24.0" width="24.0" height="7.5" rx="2" fill="#5C9181" /><rect x="23.0" y="14.5" width="18.0" height="7.5" rx="2" fill="#497266" /></svg>

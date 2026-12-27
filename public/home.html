@@ -140,8 +140,8 @@ function renderResume(target) {
       el(
         "span",
         { class: "resume-text" },
-        el("span", { class: "resume-eyebrow", text: "Resume reading" }),
-        el("span", { class: "resume-title", text: `${target.title} · ${percent.format(target.fraction ?? 0)}` }),
+        el("span", { class: "resume-title", text: target.title }),
+        el("span", { class: "resume-eyebrow", text: `Resume at ${percent.format(target.fraction ?? 0)}` }),
       ),
     ),
   );
@@ -163,7 +163,7 @@ function renderReading(reading) {
             "span",
             { class: "reading-text" },
             el("strong", { text: r.title }),
-            el("span", { class: "muted", text: `${percent.format(r.fraction ?? 0)} · ${relativeTime(r.at)}` }),
+            el("span", { class: "muted", text: `${percent.format(r.fraction ?? 0)}, ${relativeTime(r.at)}` }),
           ),
         ),
         el(
