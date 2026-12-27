@@ -7,7 +7,7 @@
 The demo library is public-domain books from [Standard Ebooks](https://standardebooks.org).
 
 <p align="center">
-  <img src="docs/screenshots/home-desktop.jpg" alt="Home on a laptop: a bar to resume Moby Dick from the Kindle, the books being read with each one's latest device, and the most recently added covers" width="100%">
+  <img src="docs/screenshots/home-desktop.jpg" alt="Home on a laptop: a bar to resume Moby Dick, the books being read with how far through each is and a button to mark it finished, and the most recently added covers" width="100%">
   <br><em>Home: one tap to pick up where any device left off, what you're reading, and what's new.</em>
 </p>
 
@@ -17,17 +17,22 @@ The demo library is public-domain books from [Standard Ebooks](https://standarde
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home-mobile.jpg" alt="Home on a phone: the resume bar, the books being read, and the Home, Library and Account tab bar" width="19%">
+  <img src="docs/screenshots/home-mobile.jpg" alt="Home on a phone: the resume bar, the books being read, and the Home, Library, Feeds and Account tab bar" width="19%">
   <img src="docs/screenshots/library-mobile.jpg" alt="The library on a phone: two columns of book covers above the tab bar" width="19%">
   <img src="docs/screenshots/reader-mobile.png" alt="The web reader on a phone in the light theme" width="19%">
   <img src="docs/screenshots/reader-mobile-dark.png" alt="The web reader on a phone in the dark theme" width="19%">
-  <img src="docs/screenshots/settings-mobile.png" alt="The reader's Aa panel on a phone: font, theme, text size and spacing" width="19%">
+  <img src="docs/screenshots/settings-mobile.png" alt="The reader's Aa panel on a phone: mark as finished, font, theme and text size" width="19%">
   <br><em>On a phone: Home, the library, the reader in light and dark, and the Aa panel.</em>
 </p>
 
 <p align="center">
   <img src="docs/screenshots/preferences-desktop.png" alt="The Preferences page: font and reading settings beside a live preview" width="100%">
   <br><em>Preferences: the font for your account, the reading settings for this device, and a live preview.</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/devices-desktop.png" alt="Your devices: each e-reader and browser with its name, when it last synced, whether it is behind, and a Rename button" width="100%">
+  <br><em>Your devices: when each one last synced, whether it's behind, and a name you choose.</em>
 </p>
 
 <p align="center">
