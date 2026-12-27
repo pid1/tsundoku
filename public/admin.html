@@ -199,7 +199,7 @@ function deviceRow(device, book) {
     el(
       "p",
       { class: "muted device-meta" },
-      `${device.percentLabel} - ${relative(device.updatedAt)}`,
+      `${device.percentLabel}, ${relative(device.updatedAt)}`,
       device.progress ? el("span", { class: "mono device-pos", text: device.progress }) : null,
     ),
   );
@@ -255,7 +255,7 @@ function render() {
     const diverged = books.filter((b) => b.status === "diverged").length;
     countNode.textContent =
       `${shown.length} of ${books.length} book${books.length === 1 ? "" : "s"}` +
-      (diverged ? ` - ${diverged} out of sync` : "");
+      (diverged ? `, ${diverged} out of sync` : "");
   }
 }
 

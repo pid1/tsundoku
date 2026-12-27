@@ -369,11 +369,12 @@ export function readerHref(book) {
 
 export const READER_THEMES = {
   light: { label: "Light", bg: "#FAFAF7", fg: "#222222", muted: "#545454", line: "#E2E0D8", link: "#1A4A8F", scheme: "light" },
+  stone: { label: "Stone", bg: "#E9E7E2", fg: "#15191F", muted: "#5A6472", line: "#CBCAC6", link: "#175446", scheme: "light" },
   dark: { label: "Dark", bg: "#121212", fg: "#E6E6E6", muted: "#A0A0A0", line: "#2E2E2E", link: "#8AB4F8", scheme: "dark" },
 };
 
 export const DEVICE_SETTING_OPTIONS = {
-  theme: [["system", "Match system"], ["light", "Light"], ["dark", "Dark"]],
+  theme: [["system", "Match system"], ["light", "Light"], ["stone", "Stone"], ["dark", "Dark"]],
   fontSize: { min: 14, max: 28, step: 1 },
   lineHeight: [[1.4, "Tight"], [1.5, "Snug"], [1.6, "Normal"], [1.8, "Relaxed"], [2, "Loose"]],
   // Each column is capped at the line length, and whatever width is left over
@@ -445,7 +446,7 @@ export function saveDeviceSettings(settings) {
 
 /** "light" or "dark": the theme to draw, with "system" resolved. */
 export function resolveTheme(theme) {
-  if (theme === "light" || theme === "dark") return theme;
+  if (theme === "light" || theme === "stone" || theme === "dark") return theme;
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 

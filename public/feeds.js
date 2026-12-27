@@ -20,7 +20,7 @@ async function listPage() {
         "a",
         { href: `/article.html?id=${encodeURIComponent(item.id)}` },
         el("span", { class: "article-title", text: item.title }),
-        el("span", { class: "muted", text: `${item.feed_title} · ${formatDate(item.published_at)}` }),
+        el("span", { class: "muted", text: `${item.feed_title}, ${formatDate(item.published_at)}` }),
       ),
     );
 
@@ -98,7 +98,7 @@ async function articlePage() {
 
   document.title = `${item.title} - tsundoku`;
   $("title").textContent = item.title;
-  $("byline").textContent = [item.feed_title, item.author, formatDate(item.published_at)].filter(Boolean).join(" · ");
+  $("byline").textContent = [item.feed_title, item.author, formatDate(item.published_at)].filter(Boolean).join(", ");
   const original = item.url ? webUrl(item.url) : null;
   if (original) {
     const link = externalLink(original, "Open original");

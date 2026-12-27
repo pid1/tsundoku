@@ -130,8 +130,8 @@ function render(books) {
         el(
           "div",
           { class: "meta" },
-          book.series ? `${book.series}${book.series_index !== null ? ` #${book.series_index}` : ""} - ` : "",
-          `${book.format.toUpperCase()} - ${formatBytes(book.byte_size)} - ${formatDate(book.added_at)}`,
+          book.series ? `${book.series}${book.series_index !== null ? ` #${book.series_index}` : ""}, ` : "",
+          `${book.format.toUpperCase()}, ${formatBytes(book.byte_size)}, ${formatDate(book.added_at)}`,
         ),
         book.finished_at ? el("div", {}, el("span", { class: "pill ok", text: "Finished" })) : null,
         book.index_error ? el("div", { class: "meta", style: "color:var(--danger)", text: book.index_error }) : null,
@@ -172,7 +172,7 @@ function openEditor(book) {
   download.download = book.filename;
   download.textContent = `Download ${book.format.toUpperCase()} (${formatBytes(book.byte_size)})`;
   document.getElementById("f-detail").textContent =
-    `${book.filename} - ${formatBytes(book.byte_size)} - koreader hash ${book.partial_md5 || "not computed"}`;
+    `${book.filename}, ${formatBytes(book.byte_size)}, koreader hash ${book.partial_md5 || "not computed"}`;
   renderFinished();
   editor.showModal();
 }

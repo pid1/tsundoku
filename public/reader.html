@@ -12,11 +12,15 @@
      book's page (READER_THEMES in app.js) so the bars and the page are one surface. */
   html[data-theme="light"] {
     --bg: #FAFAF7; --panel: #FFFFFF; --ink: #222222; --muted: #545454; --line: #E2E0D8;
-    --accent: #1A4A8F; --accent-ink: #FFFFFF; color-scheme: light;
+    --accent: #175446; --signal: #1f6f5c; --accent-ink: #FAFAF7; --sunken: #FFFFFF; color-scheme: light;
+  }
+  html[data-theme="stone"] {
+    --bg: #e9e7e2; --panel: #e9e7e2; --ink: #15191f; --muted: #5a6472; --line: rgba(21, 25, 31, 0.14);
+    --accent: #175446; --signal: #1f6f5c; --accent-ink: #e9e7e2; --sunken: #f6f5f2; --control: #5a6472; color-scheme: light;
   }
   html[data-theme="dark"] {
     --bg: #121212; --panel: #1C1C1C; --ink: #E6E6E6; --muted: #A0A0A0; --line: #2E2E2E;
-    --accent: #8AB4F8; --accent-ink: #121212; color-scheme: dark;
+    --accent: #7fd3bb; --signal: #4fb39a; --accent-ink: #121212; --sunken: #1C1C1C; --control: #A0A0A0; color-scheme: dark;
   }
   html, body { height: 100%; }
   body {
