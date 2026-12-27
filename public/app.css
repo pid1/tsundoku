@@ -468,6 +468,20 @@ dialog::backdrop { background: var(--scrim); }
   .sync-furthest strong { display: inline; margin-right: 0.35rem; }
 }
 
+/* --------------------------------- devices -------------------------------- */
+
+.device-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); max-width: 44rem; }
+.device-card .device-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.device-card h2 { margin: 0; font-size: var(--text-lg); overflow-wrap: anywhere; }
+.device-card .device-when { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
+.device-card .device-state { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
+.device-books { list-style: none; margin: 0; padding: 0; }
+.device-books li { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.device-books strong { display: block; overflow-wrap: anywhere; }
+.device-books span { font-size: var(--text-sm); }
+.device-card summary { display: flex; align-items: center; min-height: var(--tap); border-top: 1px solid var(--line); color: var(--accent); cursor: pointer; }
+.device-card details[open] summary { border-bottom: 0; }
+
 /* Reader display settings (app.js deviceSettingsForm), on the Preferences page
    and in the reader's panel. */
 .device-settings .label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
@@ -527,14 +541,17 @@ dialog::backdrop { background: var(--scrim); }
 .section-head a { display: inline-flex; align-items: center; min-height: var(--tap); }
 
 .reading-list { list-style: none; margin: 0; padding: 0; }
+.reading-list li { display: flex; align-items: center; gap: var(--space-3); border-bottom: 1px solid var(--line); }
 .reading-list a {
+  flex: 1; min-width: 0;
   display: flex; align-items: center; gap: var(--space-3);
   min-height: 64px; padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--line);
   color: var(--ink); text-decoration: none;
 }
 .reading-list a:hover strong { color: var(--accent); text-decoration: underline; }
 .reading-text { display: flex; flex-direction: column; min-width: 0; }
+.finish { flex: none; padding: 0 var(--space-3); font-size: var(--text-sm); }
+#msg button { margin-left: var(--space-2); }
 .reading-text .muted { font-size: var(--text-sm); }
 .mini-cover {
   flex: 0 0 32px; height: 48px; border-radius: 3px;

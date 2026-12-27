@@ -52,6 +52,11 @@
   }
   .bar button { font-size: 0.8rem; padding: 0.25rem 0.6rem; }
   .bar .chapter { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Takes the chapter's place near the end. Drawn small so the bar keeps its
+     height and the page isn't laid out again; ::after makes the tap area 44px. */
+  .bar #finish { position: relative; min-height: 0; margin: -4px 0; padding: 0.2rem 0.75rem; }
+  .bar #finish::after { content: ""; position: absolute; inset: -9px 0; }
+  .bar #finish[hidden] { display: none; }
   .bar .pct { font-variant-numeric: tabular-nums; }
   #stage { position: relative; min-height: 0; }
   foliate-view { display: block; width: 100%; height: 100%; }
@@ -115,6 +120,7 @@
 </div>
 
 <footer class="bar bottom" id="footer">
+  <button type="button" id="finish" hidden>Mark as finished</button>
   <span class="chapter" id="chapter"></span>
   <span id="sync" title=""></span>
   <span class="pct" id="pct"></span>
@@ -126,6 +132,9 @@
     <button type="button" class="secondary" id="settings-close">Done</button>
   </div>
   <div id="settings-msg" class="msg error" hidden></div>
+  <h3>This book</h3>
+  <p class="muted note" id="finish-note"></p>
+  <button type="button" class="secondary" id="finish-toggle"></button>
   <h3>Font</h3>
   <p class="muted note">Saved to your account, for every browser.</p>
   <div id="settings-font"></div>

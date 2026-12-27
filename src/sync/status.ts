@@ -53,7 +53,7 @@ const percentLabel = (fraction: number): string => `${(fraction * 100).toFixed(1
  * KOReader sends `{filename,title,authors}` only when "Send document metadata"
  * is on, so this is a best-effort embellishment, never a requirement.
  */
-function titleFromMetadata(metadata: string | null): string | null {
+export function titleFromMetadata(metadata: string | null): string | null {
   if (!metadata) return null;
   try {
     const parsed = JSON.parse(metadata) as { title?: unknown; filename?: unknown };

@@ -108,6 +108,7 @@ const MAIN_NAV = [
 ];
 const ACCOUNT_NAV = [
   { href: "/preferences.html", label: "Preferences" },
+  { href: "/devices.html", label: "Devices" },
   { href: "/admin.html", label: "Admin and sync", adminOnly: true },
   { href: "/help.html", label: "Help" },
 ];
@@ -332,6 +333,20 @@ html, body, body *:not(code):not(pre):not(kbd):not(samp):not(tt) {
 
 /** Formats the web reader can open. PDF, CBR, TXT and DjVu are download-only. */
 export const READABLE_FORMATS = new Set(["epub", "cbz", "mobi", "azw3", "fb2"]);
+
+/** Marks a book finished for this account, or takes that back. */
+export function setFinished(bookId, finished) {
+  return api(`/api/books/${encodeURIComponent(bookId)}/finished`, { method: finished ? "PUT" : "DELETE" });
+}
+
+/** "2 hr ago". Coarse on purpose: under an hour is "just now". */
+export function relativeTime(seconds) {
+  const delta = Math.floor(Date.now() / 1000) - seconds;
+  if (delta < 3600) return "just now";
+  if (delta < 86400) return `${Math.floor(delta / 3600)} hr ago`;
+  if (delta < 172800) return "yesterday";
+  return `${Math.floor(delta / 86400)} days ago`;
+}
 
 export function readerHref(book) {
   return `/reader.html?book=${encodeURIComponent(book.id)}`;

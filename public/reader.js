@@ -21,11 +21,18 @@ import {
   readerFontCss,
   readerFontForm,
   resolveTheme,
+  setFinished,
 } from "/app.js";
 import { fromXPointer, isXPointer, toXPointer } from "/xpointer.js";
 
 /** Formats whose position KOReader can read back: an XPointer, or a page number. */
 const SYNCED_FORMATS = new Set(["epub", "cbz"]);
+
+/**
+ * How far in the reader offers to mark the book finished. Only an offer, since
+ * back matter ends some books sooner; the Aa panel has the same at any point.
+ */
+const NEARLY_DONE = 0.97;
 
 /** Seconds of stillness before a page turn is pushed. Turning pages quickly sends one push, not ten. */
 const PUSH_DELAY_MS = 3000;
@@ -312,6 +319,36 @@ async function main() {
     });
   }
 
+  // Finished is something you say, never something worked out from the position.
+  let finished = !!book.finished_at;
+  let nearlyDone = false;
+  const renderFinish = () => {
+    $("finish").hidden = !nearlyDone || finished;
+    $("finish-toggle").textContent = finished ? "Mark as not finished" : "Mark as finished";
+    $("finish-note").textContent = finished
+      ? "You finished this book, so it's off your Currently reading list."
+      : "Takes it off your Currently reading list. Your place is kept.";
+  };
+  const toggleFinished = async () => {
+    for (const id of ["finish", "finish-toggle"]) $(id).disabled = true;
+    try {
+      await setFinished(book.id, !finished);
+      finished = !finished;
+      $("settings-msg").hidden = true;
+      $("sync").textContent = finished ? "Finished" : "";
+    } catch (error) {
+      $("settings-msg").textContent = error.message;
+      $("settings-msg").hidden = false;
+      $("sync").textContent = "Not marked, try again";
+    } finally {
+      for (const id of ["finish", "finish-toggle"]) $(id).disabled = false;
+      renderFinish();
+    }
+  };
+  $("finish").addEventListener("click", toggleFinished);
+  $("finish-toggle").addEventListener("click", toggleFinished);
+  renderFinish();
+
   // Where to start. The server's position is the latest from any device. When
   // it is the one this browser pushed, the CFI saved beside it locally is exact
   // where the XPointer is approximate, so prefer it.
@@ -368,6 +405,8 @@ async function main() {
       : detail.fraction;
 
     $("pct").textContent = percent.format(fraction);
+    nearlyDone = fraction >= NEARLY_DONE;
+    renderFinish();
     $("chapter").textContent = detail.tocItem?.label?.trim() ?? "";
 
     const progress = progressFor(book.format, index, detail.range);

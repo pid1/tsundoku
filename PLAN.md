@@ -740,6 +740,9 @@ PATCH  /api/users/:id          admin only     DELETE /api/users/:id
 GET    /api/stats              storage, counts, free-tier headroom
 GET    /api/books/:id/progress web reader position (§10b)
 PUT    /api/books/:id/progress
+GET    /api/reading            books in progress, for Home (§10a)
+PUT    /api/books/:id/finished DELETE /api/books/:id/finished
+GET    /api/devices            your devices (§10a)    PATCH  /api/devices   rename
 GET    /api/preferences        PATCH /api/preferences
 ```
 
@@ -776,6 +779,20 @@ and derives nothing.
 filter; a reader sees only their own devices. A reading position reveals what
 someone is reading and how far they have got, which is not an administrator's to
 publish to other readers.
+
+**Everyone sees their own devices** at `/devices`, administrators included.
+`GET /api/devices` runs the same query scoped to the caller, and
+`groupDevices()` folds it by device instead of by book. It measures "behind"
+against the latest position rather than the furthest, because the latest is the
+one kosync hands out. A name the reader gives a device lives in `device_names`
+(migration `0007`), not in `progress_devices.device`, which every push
+overwrites. Sessions are stateless and kosync's sign-in carries no device id,
+so a device is known only once it has saved a position.
+
+**Finished is stated, never inferred** (`finished_books`, migration `0007`).
+Percentage does not say whether a book is done, and a push after finishing does
+not undo it, because KOReader pushes again when a book is closed.
+`GET /api/reading` leaves finished books out.
 
 ---
 
