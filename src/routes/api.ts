@@ -36,8 +36,15 @@ import {
   listSyncUsers,
   putPreferences,
   putProgress,
+  finishedBooks,
+  hasDevice,
+  listReading,
+  markFinished,
+  setDeviceName,
+  unmarkFinished,
 } from "../db/queries.js";
 import type { SortKey } from "../db/queries.js";
+import { groupDevices, parseDeviceName } from "../sync/devices.js";
 import { groupSyncRows } from "../sync/status.js";
 import { documentHashes, documentToWrite, latestPosition, parseWebProgress } from "../sync/web.js";
 import { parsePreferences } from "../preferences.js";
@@ -173,15 +180,20 @@ export function registerApiRoutes(router: Router): void {
     const sortRaw = c.url.searchParams.get("sort");
     const sort: SortKey = sortRaw === "title" || sortRaw === "series" || sortRaw === "author" ? sortRaw : "added";
 
-    const result = query ? await searchBooks(c.env.DB, query, { page, pageSize }) : await listBooks(c.env.DB, { page, pageSize, sort });
-    return json(result);
+    const [result, finished] = await Promise.all([
+      query ? searchBooks(c.env.DB, query, { page, pageSize }) : listBooks(c.env.DB, { page, pageSize, sort }),
+      finishedBooks(c.env.DB, who.userId),
+    ]);
+    return json({ ...result, items: result.items.map((b) => ({ ...b, finished_at: finished.get(b.id) ?? null })) });
   });
 
   router.get("/api/books/:id", async (c) => {
     const who = await requireSession(c);
     if (who instanceof Response) return who;
     const book = await getBook(c.env.DB, c.params.id);
-    return book ? json(book) : notFound("No such book");
+    if (!book) return notFound("No such book");
+    const finished = await finishedBooks(c.env.DB, who.userId);
+    return json({ ...book, finished_at: finished.get(book.id) ?? null });
   });
 
   router.patch("/api/books/:id", async (c) => {
@@ -560,6 +572,60 @@ export function registerApiRoutes(router: Router): void {
 
     const timestamp = await putProgress(c.env.DB, { user_id: who.userId, document, metadata: null, ...parsed });
     return json({ document, timestamp });
+  });
+
+  /* ------------------------------ finished ------------------------------- */
+
+  /** What you are part-way through, for Home. Yours only, whatever your role. */
+  router.get("/api/reading", async (c) => {
+    const who = await requireSession(c);
+    if (who instanceof Response) return who;
+    return json({ items: await listReading(c.env.DB, who.userId) }, { headers: { "cache-control": "no-store" } });
+  });
+
+  router.put("/api/books/:id/finished", async (c) => {
+    const who = await requireSession(c);
+    if (who instanceof Response) return who;
+    if (!(await getBook(c.env.DB, c.params.id))) return notFound("No such book");
+    await markFinished(c.env.DB, who.userId, c.params.id);
+    return json({ finished: true });
+  });
+
+  router.delete("/api/books/:id/finished", async (c) => {
+    const who = await requireSession(c);
+    if (who instanceof Response) return who;
+    await unmarkFinished(c.env.DB, who.userId, c.params.id);
+    return json({ finished: false });
+  });
+
+  /* ------------------------------- devices ------------------------------- */
+
+  /**
+   * The devices that have saved a place on your account. Always your own, for
+   * an administrator too: everyone's are in /api/sync.
+   */
+  router.get("/api/devices", async (c) => {
+    const who = await requireSession(c);
+    if (who instanceof Response) return who;
+    const rows = await listDeviceProgress(c.env.DB, { userId: who.userId, limit: 2000 });
+    return json({ devices: groupDevices(rows) }, { headers: { "cache-control": "no-store" } });
+  });
+
+  // The id goes in the body, not the path: a KOReader push may carry an empty one.
+  router.patch("/api/devices", async (c) => {
+    const who = await requireSession(c);
+    if (who instanceof Response) return who;
+    let body: unknown;
+    try {
+      body = await c.request.json();
+    } catch {
+      return badRequest("Malformed JSON");
+    }
+    const parsed = parseDeviceName(body);
+    if ("error" in parsed) return badRequest(parsed.error);
+    if (!(await hasDevice(c.env.DB, who.userId, parsed.deviceId))) return notFound("No such device");
+    await setDeviceName(c.env.DB, who.userId, parsed.deviceId, parsed.name);
+    return json({ ok: true });
   });
 
   /* ----------------------------- preferences ----------------------------- */

@@ -1,4 +1,4 @@
-import type { Book, BookView, DeviceProgressRow, NavEntry, Page, ProgressRow, User } from "../types.js";
+import type { Book, BookView, DeviceProgressRow, NavEntry, Page, ProgressRow, ReadingRow, User } from "../types.js";
 import { nowSeconds, sortAuthor, sortTitle, ulid } from "../util.js";
 import { DEFAULT_PREFERENCES } from "../preferences.js";
 import type { Preferences } from "../preferences.js";
@@ -589,10 +589,11 @@ export async function listDeviceProgress(
 
   const { results } = await db
     .prepare(
-      `SELECT pd.user_id, pd.document, pd.device_id, pd.device, pd.percentage, pd.progress, pd.updated_at,
+      `SELECT pd.user_id, pd.document, pd.device_id,
+              COALESCE(dn.name, pd.device) AS device, pd.device AS reported_device, pd.percentage, pd.progress, pd.updated_at,
               u.username, u.display_name,
               b.id AS book_id, b.title AS book_title, b.format AS book_format,
-              p.metadata AS metadata,
+              p.metadata AS metadata, f.finished_at AS finished_at,
               MAX(pd.percentage) OVER w AS furthest_percentage,
               MAX(pd.updated_at) OVER w AS latest_updated_at,
               COUNT(*)      OVER w AS device_count
@@ -600,6 +601,8 @@ export async function listDeviceProgress(
          JOIN users u ON u.id = pd.user_id
          LEFT JOIN books b ON b.partial_md5 = pd.document OR b.partial_md5_alt = pd.document
          LEFT JOIN progress p ON p.user_id = pd.user_id AND p.document = pd.document
+         LEFT JOIN device_names dn ON dn.user_id = pd.user_id AND dn.device_id = pd.device_id
+         LEFT JOIN finished_books f ON f.user_id = pd.user_id AND f.book_id = b.id
          ${where}
        WINDOW w AS (PARTITION BY pd.user_id, pd.document)
         ORDER BY pd.updated_at DESC
@@ -608,6 +611,74 @@ export async function listDeviceProgress(
     .bind(...binds)
     .all<DeviceProgressRow>();
   return results ?? [];
+}
+
+/** Names a device for one user; null goes back to the name it reports. */
+export async function setDeviceName(db: D1Database, userId: string, deviceId: string, name: string | null): Promise<void> {
+  if (name === null) {
+    await db.prepare("DELETE FROM device_names WHERE user_id = ? AND device_id = ?").bind(userId, deviceId).run();
+    return;
+  }
+  await db
+    .prepare(
+      `INSERT INTO device_names (user_id, device_id, name, updated_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT(user_id, device_id) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`,
+    )
+    .bind(userId, deviceId, name, nowSeconds())
+    .run();
+}
+
+export async function hasDevice(db: D1Database, userId: string, deviceId: string): Promise<boolean> {
+  const row = await db
+    .prepare("SELECT 1 AS found FROM progress_devices WHERE user_id = ? AND device_id = ? LIMIT 1")
+    .bind(userId, deviceId)
+    .first();
+  return row !== null;
+}
+
+/**
+ * The books a user is part-way through, most recent first, each at the latest
+ * position any device pushed: the one the reader opens at. Books they marked
+ * finished are left out, whatever the percentage says.
+ */
+export async function listReading(db: D1Database, userId: string, limit = 50): Promise<ReadingRow[]> {
+  // SQLite takes the bare p.percentage from the row that supplied MAX(), so a
+  // book filed under both of its hashes still yields its newest position.
+  const { results } = await db
+    .prepare(
+      `SELECT b.id, b.title, b.cover_key, p.percentage, MAX(p.updated_at) AS updated_at
+         FROM progress p
+         JOIN books b ON b.partial_md5 = p.document OR b.partial_md5_alt = p.document
+         LEFT JOIN finished_books f ON f.user_id = p.user_id AND f.book_id = b.id
+        WHERE p.user_id = ? AND f.book_id IS NULL
+        GROUP BY b.id
+        ORDER BY updated_at DESC
+        LIMIT ?`,
+    )
+    .bind(userId, limit)
+    .all<ReadingRow>();
+  return results;
+}
+
+/** When this user finished each of their finished books, by book id. */
+export async function finishedBooks(db: D1Database, userId: string): Promise<Map<string, number>> {
+  const { results } = await db
+    .prepare("SELECT book_id, finished_at FROM finished_books WHERE user_id = ?")
+    .bind(userId)
+    .all<{ book_id: string; finished_at: number }>();
+  return new Map(results.map((r) => [r.book_id, r.finished_at]));
+}
+
+/** Marks a book finished. Marking it again keeps the first date. */
+export async function markFinished(db: D1Database, userId: string, bookId: string): Promise<void> {
+  await db
+    .prepare("INSERT INTO finished_books (user_id, book_id, finished_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")
+    .bind(userId, bookId, nowSeconds())
+    .run();
+}
+
+export async function unmarkFinished(db: D1Database, userId: string, bookId: string): Promise<void> {
+  await db.prepare("DELETE FROM finished_books WHERE user_id = ? AND book_id = ?").bind(userId, bookId).run();
 }
 
 export async function listProgress(db: D1Database, userId: string, limit = 200): Promise<ProgressRow[]> {

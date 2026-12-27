@@ -96,6 +96,22 @@ curl -u you:secret https://books.example.com/opds/2.0/new | jq .
 curl https://books.example.com/healthcheck
 ```
 
+## Home
+
+- **Resume reading** opens the book you last read in this browser, at the latest place you reached on any device. If this browser has no book of its own, or you finished it, it offers your most recent one.
+- **Currently reading** lists the five books you read most recently, each at that same latest place.
+- **Mark finished** takes a book off both, at any percentage, because back matter ends some books well before 100%. The web reader offers it in the status bar from 97%, and at any point under **Aa**. The library's **Edit** window has it too, and is where you take it back.
+- A finished book stays finished if a device syncs it again, so an e-reader that saves once more on closing doesn't bring it back. To read it again, choose **Mark as not finished** in the library.
+- Finished is yours alone. It doesn't change the book for anyone else, and it isn't sent to KOReader.
+
+## Devices
+
+**Devices**, in the account menu, lists every e-reader and browser that has saved a place on your account, and when each last did.
+
+- **Behind** means you've since read further on, or gone back, on another device. The page says where and on which one. It's judged by what the device last saved, so one that has fetched the newer place but not saved yet still shows as behind.
+- **Rename** gives a device a name you'll recognize. The name is used on the Admin page too. Clear it to go back to what the device calls itself.
+- A device appears after its first save, not when it signs in: KOReader doesn't say which device is signing in. For the same reason there's no signing a device out from here. An administrator can reset your password, which stops KOReader syncing until you sign in again there.
+
 ## Reading sync
 
 The **Reading sync** section of the **Admin** page shows every reading position, grouped by book and broken out per device, so you can see whether two devices agree.
@@ -103,7 +119,7 @@ The **Reading sync** section of the **Admin** page shows every reading position,
 - Each book lists its devices, furthest first, with how far behind the others are and when each last pushed.
 - A book is **in sync** when its devices are within 0.5% of each other, **out of sync** when they are not, and **one device** when there is nothing to compare. The 0.5% allows for a device that re-renders the page it was handed and reports a slightly different number.
 - Positions for books that are not in the library still appear, titled from the metadata KOReader sends. That's normal for a book you read on a device but never uploaded.
-- It's on the Admin page because it's a server administrator's tool. Administrators see everyone and can filter by user. Readers see their own books and devices under **Currently reading** on Home. A reading position says what someone is reading and how far they have got, which is not something to show other readers.
+- It's on the Admin page because it's a server administrator's tool. Administrators see everyone and can filter by user. Everyone has their own devices on the **Devices** page. A reading position says what someone is reading and how far they have got, which is not something to show other readers.
 
 kosync keeps one position per account per book, and the last device to push wins, so on its own it cannot say where each device is. The per-device positions are kept beside it in `progress_devices` (migration `0003`). The kosync routes are unchanged and still answer from `progress`.
 
@@ -111,7 +127,7 @@ kosync keeps one position per account per book, and the last device to push wins
 
 Click a book's cover or title to read it in the browser. EPUB, CBZ, MOBI, AZW3 and FB2 open there. Anything else downloads instead. Each card's **Edit** button opens the metadata editor, which is also where the download link is.
 
-- **It syncs with KOReader.** The web reader is one more kosync device. It saves to the same tables under the same document hash, in KOReader's own position format: an XPointer for EPUB and a page number for CBZ. Each browser shows in Reading sync as its own device, such as "Web reader (iPhone)". MOBI, AZW3 and FB2 positions stay in the browser, because KOReader could not read them back.
+- **It syncs with KOReader.** The web reader is one more kosync device. It saves to the same tables under the same document hash, in KOReader's own position format: an XPointer for EPUB and a page number for CBZ. Each browser shows in Devices and Reading sync as its own device, such as "Web reader (iPhone)". MOBI, AZW3 and FB2 positions stay in the browser, because KOReader could not read them back.
 - **Positions are close, not exact.** KOReader's page structure is not the browser's, so a position carried from one to the other lands on the right paragraph and usually the right word. [`public/xpointer.js`](public/xpointer.js) explains why.
 - **Opening a book never saves a position.** Only turning a page does. Otherwise just looking at a book on your phone would overwrite your e-reader's exact position with an approximation of it.
 - **The font** is set on the **Preferences** page and saved to your account: the book's own fonts, or Atkinson Hyperlegible Next. The font files are served from `public/fonts` under the SIL Open Font License.
@@ -163,7 +179,7 @@ Figures read from Cloudflare's docs on 2026-09-18. Check them again before relyi
 
 **Uploading the same file twice returns 409.** Duplicates are detected with R2's own MD5 checksum. Uploads over 95 MB go up in parts, which have no whole-file checksum, so they skip the check.
 
-**A device's position doesn't reach the others.** Check that every device signs in with the same account and has the same copy of the book. The Reading sync section of the Admin page shows positions per account and per file, which usually makes the mismatch obvious.
+**A device's position doesn't reach the others.** Check that every device signs in with the same account and has the same copy of the book. The **Devices** page shows what each of yours last saved, and the Reading sync section of the Admin page shows positions per account and per file, which usually makes the mismatch obvious.
 
 ## Layout
 
@@ -177,7 +193,7 @@ src/
   http/             responses, ETags, byte ranges
   opds/             OPDS 2.0 serializer, auth document
   routes/           opds, content, api, kosync
-  sync/             per-device sync status shaping, web reader positions
+  sync/             per-device sync status and device list shaping, web reader positions
 public/             the UI, served as static assets (free, unmetered)
   reader.*          the web reader; xpointer.js translates KOReader positions
   vendor/           foliate-js, vendored

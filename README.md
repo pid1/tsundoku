@@ -32,8 +32,10 @@ It's built for a household, not the public. Every page but the sign-in page need
 - Serves an OPDS 2.0 catalog to KOReader, CrossPoint, Thorium and any other reader that speaks OPDS 2.0.
 - Reads metadata and covers out of EPUB and CBZ files on upload, without downloading them.
 - Syncs reading positions between devices with KOReader's own kosync protocol.
+- Lists your devices, when each last synced and whether it's behind, and lets you give each one a name.
 - Shows administrators every device's position on every book, and whether they agree.
-- Opens to a home page that resumes the book you last read on this device in one tap, and lists what you're reading on your other devices.
+- Opens to a home page that resumes your book in one tap, at the latest place you reached on any device, and lists what else you're reading.
+- Lets you mark a book finished at any percentage, which takes it off that list.
 - Opens EPUB, CBZ, MOBI, AZW3 and FB2 in the browser, and syncs that position with KOReader too. Opening a book never overwrites your e-reader's place; only turning a page saves.
 - Sets books in the publisher's fonts or Atkinson Hyperlegible Next, a choice saved to your account.
 - Lets each device choose its own light or dark theme, text size, line spacing, line length (up to full width), one or two columns, top-and-bottom and side margins, and whether to show the status bar. Change them while reading from the **Aa** button, or on the Preferences page with a live preview.

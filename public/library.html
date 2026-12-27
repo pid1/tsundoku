@@ -49,7 +49,10 @@
     <div class="field"><label for="f-tags">Subjects (comma separated)</label><input id="f-tags" type="text"></div>
     <div class="field"><label for="f-description">Description</label><textarea id="f-description"></textarea></div>
     <p class="muted mono" id="f-detail" style="font-size:var(--text-xs)"></p>
-    <p style="margin:0"><a id="f-download" class="dl" href="#"></a></p>
+    <div class="row" style="align-items:center">
+      <a id="f-download" class="dl" href="#" style="flex:none"></a>
+      <button type="button" class="dl" id="f-finished" style="flex:none"></button>
+    </div>
     <div class="row" style="margin-top:1rem">
       <button type="button" class="secondary" id="reindex">Re-read the file</button>
       <button type="button" class="danger" id="remove">Delete</button>
@@ -60,7 +63,7 @@
 </dialog>
 
 <script type="module">
-import { api, el, formatBytes, formatDate, mountChrome, READABLE_FORMATS, readerHref, showMessage } from "/app.js";
+import { api, el, formatBytes, formatDate, mountChrome, READABLE_FORMATS, readerHref, setFinished, showMessage } from "/app.js";
 import { mountUpload, uploadButton } from "/upload-dialog.js";
 
 await mountChrome();
@@ -130,12 +133,13 @@ function render(books) {
           book.series ? `${book.series}${book.series_index !== null ? ` #${book.series_index}` : ""} - ` : "",
           `${book.format.toUpperCase()} - ${formatBytes(book.byte_size)} - ${formatDate(book.added_at)}`,
         ),
+        book.finished_at ? el("div", {}, el("span", { class: "pill ok", text: "Finished" })) : null,
         book.index_error ? el("div", { class: "meta", style: "color:var(--danger)", text: book.index_error }) : null,
         el("button", {
           type: "button",
           class: "dl",
           text: "Edit",
-          title: "Edit metadata, download or delete",
+          title: "Edit metadata, mark as finished, download or delete",
           "aria-label": `Edit ${book.title}`,
           onclick: () => openEditor(book),
         }),
@@ -169,8 +173,27 @@ function openEditor(book) {
   download.textContent = `Download ${book.format.toUpperCase()} (${formatBytes(book.byte_size)})`;
   document.getElementById("f-detail").textContent =
     `${book.filename} - ${formatBytes(book.byte_size)} - koreader hash ${book.partial_md5 || "not computed"}`;
+  renderFinished();
   editor.showModal();
 }
+
+// Yours alone, unlike the metadata above it, and saved as soon as it's pressed.
+function renderFinished() {
+  document.getElementById("f-finished").textContent = editing.finished_at ? "Mark as not finished" : "Mark as finished";
+}
+
+document.getElementById("f-finished").addEventListener("click", async () => {
+  const finished = !editing.finished_at;
+  try {
+    await setFinished(editing.id, finished);
+    editing.finished_at = finished ? Math.floor(Date.now() / 1000) : null;
+    renderFinished();
+    showMessage("editMsg", finished ? "Marked as finished. It's off your Currently reading list." : "Marked as not finished.", "ok");
+    await load();
+  } catch (error) {
+    showMessage("editMsg", error.message);
+  }
+});
 
 const list = (value) => value.split(",").map((s) => s.trim()).filter(Boolean);
 

@@ -82,7 +82,9 @@ export interface DeviceProgressRow {
   user_id: string;
   document: string;
   device_id: string;
+  /** The reader's name for the device, else what it calls itself. */
   device: string;
+  reported_device: string;
   percentage: number;
   progress: string;
   updated_at: number;
@@ -92,10 +94,21 @@ export interface DeviceProgressRow {
   book_title: string | null;
   book_format: string | null;
   metadata: string | null;
+  /** When this user marked the book finished, or null. */
+  finished_at: number | null;
   /** Aggregates over every device holding this (user, document). */
   furthest_percentage: number;
   latest_updated_at: number;
   device_count: number;
+}
+
+/** A book a user is part-way through, at their latest position on any device. */
+export interface ReadingRow {
+  id: string;
+  title: string;
+  cover_key: string | null;
+  percentage: number;
+  updated_at: number;
 }
 
 export interface ProgressRow {

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devices - tsundoku</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+  <h1>Your devices</h1>
+  <p class="muted">Every e-reader and browser that has saved your place in a book. Give each one a name you'll recognize.</p>
+  <div id="msg" class="msg" role="status" hidden></div>
+  <ul class="device-list" id="devices"></ul>
+  <p class="muted" id="not-listed" hidden>This browser isn't listed yet. It shows up after you turn a page in an EPUB or CBZ here.</p>
+</main>
+
+<dialog id="rename" aria-labelledby="rename-h">
+  <form id="rename-form">
+    <h2 id="rename-h" style="margin-top:0">Rename device</h2>
+    <div id="rename-msg" class="msg" role="alert" hidden></div>
+    <div class="field">
+      <label for="rename-name">Name</label>
+      <input id="rename-name" type="text" maxlength="60" autocomplete="off" aria-describedby="rename-hint">
+    </div>
+    <p class="muted" id="rename-hint" style="font-size:var(--text-sm)"></p>
+    <div class="dialog-actions">
+      <button type="button" class="secondary" id="rename-cancel">Cancel</button>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { api, el, mountChrome, relativeTime, showMessage } from "/app.js";
+
+await mountChrome();
+
+const percent = new Intl.NumberFormat(undefined, { style: "percent" });
+const dialog = document.getElementById("rename");
+const input = document.getElementById("rename-name");
+let renaming = null;
+
+function thisBrowser() {
+  try {
+    return JSON.parse(localStorage.getItem("tsundoku.deviceId"));
+  } catch {
+    return null;
+  }
+}
+
+function bookRow(book) {
+  const place = book.finished
+    ? `Finished. Last saved at ${percent.format(book.percentage)}.`
+    : book.latest
+      ? `Saved at ${percent.format(book.percentage)}. You've since been at ${percent.format(book.latest.percentage)} on ${book.latest.device}.`
+      : `Up to date at ${percent.format(book.percentage)}.`;
+  return el("li", {}, el("strong", { text: book.title }), el("span", { class: "muted", text: place }));
+}
+
+function deviceCard(device, here) {
+  const [latest, ...others] = device.books;
+  const behind = device.behindCount;
+  return el(
+    "li",
+    { class: "panel device-card" },
+    el(
+      "div",
+      { class: "device-top" },
+      el(
+        "div",
+        {},
+        el("h2", { text: device.name }),
+        el("p", { class: "muted device-when", text: `Last synced ${relativeTime(device.lastSyncedAt)}` }),
+      ),
+      el("button", { type: "button", class: "secondary", text: "Rename", "aria-label": `Rename ${device.name}`, onclick: () => openRename(device) }),
+    ),
+    el(
+      "p",
+      { class: "device-state" },
+      el("span", {
+        class: behind ? "pill warn" : "pill ok",
+        text: behind ? `Behind in ${behind} book${behind === 1 ? "" : "s"}` : "Up to date",
+      }),
+      device.deviceId === here ? el("span", { class: "pill", text: "This browser" }) : null,
+    ),
+    el("ul", { class: "device-books" }, bookRow(latest)),
+    others.length > 0
+      ? el(
+          "details",
+          {},
+          el("summary", { text: `${others.length} more book${others.length === 1 ? "" : "s"}` }),
+          el("ul", { class: "device-books" }, others.map(bookRow)),
+        )
+      : null,
+  );
+}
+
+async function load() {
+  try {
+    const { devices } = await api("/api/devices");
+    const here = thisBrowser();
+    document.getElementById("devices").replaceChildren(
+      ...(devices.length > 0
+        ? devices.map((d) => deviceCard(d, here))
+        : [
+            el(
+              "li",
+              { class: "panel" },
+              "No devices yet. Set up progress sync in KOReader (",
+              el("a", { href: "/help.html", text: "Help" }),
+              " has the steps), or turn a page in the web reader.",
+            ),
+          ]),
+    );
+    document.getElementById("not-listed").hidden = devices.length === 0 || devices.some((d) => d.deviceId === here);
+  } catch (error) {
+    showMessage("msg", error.message);
+  }
+}
+
+function openRename(device) {
+  renaming = device;
+  showMessage("rename-msg", "");
+  input.value = device.name;
+  document.getElementById("rename-hint").textContent = `It calls itself "${device.reportedName}". Leave the name empty to use that.`;
+  dialog.showModal();
+  input.select();
+}
+
+document.getElementById("rename-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  try {
+    const name = input.value.trim();
+    await api("/api/devices", { method: "PATCH", body: JSON.stringify({ device_id: renaming.deviceId, name }) });
+    dialog.close();
+    await load();
+    showMessage("msg", `Saved. This device is now "${name || renaming.reportedName}".`, "ok");
+  } catch (error) {
+    showMessage("rename-msg", error.message);
+  }
+});
+document.getElementById("rename-cancel").addEventListener("click", () => dialog.close());
+
+await load();
+</script>
+</body>
+</html>
