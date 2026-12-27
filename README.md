@@ -38,7 +38,7 @@ It's built for a household, not the public. Every page but the sign-in page need
 - Lets you mark a book finished at any percentage, which takes it off that list.
 - Opens EPUB, CBZ, MOBI, AZW3 and FB2 in the browser, and syncs that position with KOReader too. Opening a book never overwrites your e-reader's place; only turning a page saves.
 - Sets books in the publisher's fonts or Atkinson Hyperlegible Next, a choice saved to your account.
-- Lets each device choose its own light and dark colors, text size, line spacing, line length (up to full width), one or two columns, top-and-bottom and side margins, and whether to show the status bar. Change them while reading from the **Aa** button, or on the Preferences page with a live preview.
+- Lets each device choose light or dark, text size, line spacing, line length (up to full width), one or two columns, top-and-bottom and side margins, and whether to show the status bar. Change them while reading from the **Aa** button, or on the Preferences page with a live preview.
 - Keeps each reading theme in one small file in [public/themes](public/themes/index.js). To add your own colors, copy one and open a pull request.
 - Follows RSS and Atom feeds, with read and unread articles, set in Atkinson Hyperlegible Next. Each account has its own.
 - Keeps a book's own scripts from running, so an untrusted EPUB can't act as you. Feed articles are rebuilt from a short list of allowed tags.

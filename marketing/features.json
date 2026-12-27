@@ -100,7 +100,7 @@
     {
       "id": "themes",
       "title": "Type you can read",
-      "line": "Set books in the publisher's fonts or Atkinson Hyperlegible Next, with your choice of light and dark colors on each device. Articles use Atkinson Hyperlegible Next too.",
+      "line": "Set books in the publisher's fonts or Atkinson Hyperlegible Next, with light or dark per device. Articles use Atkinson Hyperlegible Next too.",
       "icon": "type",
       "section": "reading",
       "size": "feature",

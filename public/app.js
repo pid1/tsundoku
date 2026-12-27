@@ -490,6 +490,7 @@ ${dark ? `body *:not(img):not(svg):not(svg *):not(video):not(a) {
  * page so the two always offer the same things. Each change is saved to this
  * device and handed to `onChange`. `themes` is what to offer for each scheme
  * and which is chosen: { light: { options, chosen }, dark: { options, chosen } }.
+ * A scheme with one theme has nothing to choose, so it gets no menu.
  */
 export function deviceSettingsForm(settings, themes, onChange) {
   const o = DEVICE_SETTING_OPTIONS;
@@ -555,6 +556,13 @@ export function deviceSettingsForm(settings, themes, onChange) {
   const field = (label, control, id) =>
     el("div", { class: "field" }, el(id ? "label" : "span", { class: "label", for: id, text: label }), control);
 
+  const colorMenus = [
+    ["Light colors", "ds-light-theme", themes.light, "lightTheme"],
+    ["Dark colors", "ds-dark-theme", themes.dark, "darkTheme"],
+  ]
+    .filter(([, , { options }]) => options.length > 1)
+    .map(([label, id, choice, key]) => field(label, themeSelect(id, choice, key), id));
+
   const statusBar = el(
     "label",
     { class: "check" },
@@ -570,12 +578,7 @@ export function deviceSettingsForm(settings, themes, onChange) {
     "div",
     { class: "device-settings" },
     field("Theme", segmented("theme", "Theme")),
-    el(
-      "div",
-      { class: "row" },
-      field("Light colors", themeSelect("ds-light-theme", themes.light, "lightTheme"), "ds-light-theme"),
-      field("Dark colors", themeSelect("ds-dark-theme", themes.dark, "darkTheme"), "ds-dark-theme"),
-    ),
+    colorMenus.length ? el("div", { class: "row" }, ...colorMenus) : null,
     field("Text size", stepper("fontSize", "px", "A−", "A+", ["Smaller text", "Larger text"])),
     el(
       "div",
